@@ -3,6 +3,7 @@ using MediatR;
 using Microsoft.Extensions.DependencyInjection;
 using TOEICMaster.Application;
 using TOEICMaster.Application.Accounts;
+using TOEICMaster.Application.AiUsage;
 using TOEICMaster.Application.Common.Interfaces;
 using TOEICMaster.Application.Common.Security;
 using TOEICMaster.Application.Email;
@@ -34,6 +35,7 @@ public sealed class MediatorPipelineTests
         services.AddLogging();
         services.AddApplication();
         services.AddSingleton<IAdminUserReader, EmptyAdminUserReader>();
+        services.AddSingleton<IAdminAiCostReader, UnusedAdminAiCostReader>();
         services.AddSingleton<IAdminUserRepository, EmptyAdminUserRepository>();
         services.AddSingleton<IProfileRepository, EmptyProfileRepository>();
         services.AddSingleton<IAvatarStore, EmptyAvatarStore>();
@@ -74,6 +76,18 @@ public sealed class MediatorPipelineTests
         services.AddSingleton(TimeProvider.System);
         configure?.Invoke(services);
         return services.BuildServiceProvider(new ServiceProviderOptions { ValidateScopes = true, ValidateOnBuild = true });
+    }
+
+    private sealed class UnusedAdminAiCostReader : IAdminAiCostReader
+    {
+        public Task<AdminAiCostSummaryDto> GetSummaryAsync(AdminAiCostRange range, CancellationToken cancellationToken) =>
+            throw new NotSupportedException();
+
+        public Task<AdminAiCostDailyTrendDto> GetDailyTrendAsync(AdminAiCostRange range, CancellationToken cancellationToken) =>
+            throw new NotSupportedException();
+
+        public Task<AdminAiUsageLogPageDto> GetLogsAsync(AdminAiCostRange range, GetAdminAiUsageLogsQuery query,
+            CancellationToken cancellationToken) => throw new NotSupportedException();
     }
 
     [Fact]

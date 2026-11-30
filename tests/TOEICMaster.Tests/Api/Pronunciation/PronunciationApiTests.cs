@@ -25,12 +25,12 @@ public sealed class PronunciationApiFactory : ApiFactory
 public sealed class FakePronunciationAssessor : IPronunciationAssessor
 {
     public Exception? Failure { get; set; }
-    public (string ContentType, string ReferenceText, string Locale)? LastCall { get; private set; }
+    public (string ContentType, string ReferenceText, string Locale, Guid? UserId)? LastCall { get; private set; }
 
     public Task<PronunciationAssessmentDto> AssessAsync(byte[] audio, string contentType, string referenceText,
-        string locale, CancellationToken cancellationToken)
+        string locale, CancellationToken cancellationToken, Guid? userId = null)
     {
-        LastCall = (contentType, referenceText, locale);
+        LastCall = (contentType, referenceText, locale, userId);
         if (Failure is not null)
             throw Failure;
         return Task.FromResult(new PronunciationAssessmentDto(PronunciationRecognitionStatus.Recognized,
@@ -157,12 +157,13 @@ public sealed class PronunciationApiTests : IDisposable
     [Fact]
     public async Task Returns_the_frontend_contract()
     {
-        using var client = SignedIn();
+        var learner = CreateLearner();
+        using var client = SignedIn(learner);
 
         using var response = await client.PostAsync(Endpoint, Form(WebM, "think", "en-US"));
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-        Assert.Equal(("audio/webm", "think", "en-US"), _factory.Assessor.LastCall);
+        Assert.Equal(("audio/webm", "think", "en-US", learner.Id), _factory.Assessor.LastCall);
         using var json = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
         var root = json.RootElement;
         Assert.Equal("Recognized", root.GetProperty("recognitionStatus").GetString());

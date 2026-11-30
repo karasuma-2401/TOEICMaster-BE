@@ -21,7 +21,7 @@ public sealed record SpeakingEvaluationQuestion(int Position, int Part, int Ques
     string ReviewJson, SpeakingRecordingReference? Recording);
 
 public sealed record SpeakingEvaluationWork(Guid EvaluationId, string SpeechLocale, string LanguageModel,
-    string RubricVersion, IReadOnlyList<SpeakingEvaluationQuestion> Questions);
+    string RubricVersion, IReadOnlyList<SpeakingEvaluationQuestion> Questions, Guid? AttemptId = null, Guid? UserId = null);
 
 public sealed record SpeakingWordIssue(string Word, double AccuracyScore);
 
@@ -37,8 +37,10 @@ public sealed record SpeakingSpeechResult(SpeakingRecognitionStatus Status, stri
 public interface ISpeakingSpeechAssessor
 {
     Task<SpeakingSpeechResult> AssessAsync(byte[] audio, string contentType, string locale,
-        CancellationToken cancellationToken);
+        CancellationToken cancellationToken, SpeakingSpeechUsageContext? usageContext = null);
 }
+
+public sealed record SpeakingSpeechUsageContext(Guid? AttemptId, Guid? UserId);
 
 public sealed record SpeakingLanguageImage(byte[] Data, string ContentType);
 
@@ -48,7 +50,7 @@ public sealed record SpeakingLanguageItem(int Position, int Part, int QuestionIn
     double? CompletenessScore, IReadOnlyList<SpeakingWordIssue> WordIssues, SpeakingLanguageImage? Image = null);
 
 public sealed record SpeakingLanguageWork(Guid EvaluationId, string Model, string RubricVersion,
-    IReadOnlyList<SpeakingLanguageItem> Items);
+    IReadOnlyList<SpeakingLanguageItem> Items, Guid? AttemptId = null, Guid? UserId = null);
 
 /// <summary>Language-model scores are 0-100. Grammar and vocabulary are ignored for Part 1 (read aloud).</summary>
 public sealed record SpeakingLanguageItemResult(int Position, int GrammarScore, int VocabularyScore,

@@ -29,7 +29,7 @@ public sealed record PronunciationAssessmentDto(string RecognitionStatus, string
 public interface IPronunciationAssessor
 {
     Task<PronunciationAssessmentDto> AssessAsync(byte[] audio, string contentType, string referenceText,
-        string locale, CancellationToken cancellationToken);
+        string locale, CancellationToken cancellationToken, Guid? userId = null);
 }
 
 public enum PronunciationFailureKind

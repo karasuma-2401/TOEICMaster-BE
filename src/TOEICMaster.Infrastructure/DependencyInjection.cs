@@ -10,6 +10,7 @@ using Microsoft.IdentityModel.JsonWebTokens;
 using Microsoft.IdentityModel.Tokens;
 using Minio;
 using TOEICMaster.Application.Accounts;
+using TOEICMaster.Application.AiUsage;
 using TOEICMaster.Application.Common.Interfaces;
 using TOEICMaster.Application.Common.Security;
 using TOEICMaster.Application.Email;
@@ -25,10 +26,12 @@ using TOEICMaster.Application.Speaking.Attempts;
 using TOEICMaster.Application.Writing.Admin;
 using TOEICMaster.Application.Writing.Attempts;
 using TOEICMaster.Application.Writing.Evaluations;
+using TOEICMaster.Infrastructure.AiUsage;
 using TOEICMaster.Infrastructure.Email;
 using TOEICMaster.Infrastructure.Health;
 using TOEICMaster.Infrastructure.Persistence;
 using TOEICMaster.Infrastructure.Persistence.Accounts;
+using TOEICMaster.Infrastructure.Persistence.AiUsage;
 using TOEICMaster.Infrastructure.Persistence.ExamAttempts;
 using TOEICMaster.Infrastructure.Persistence.Exams;
 using TOEICMaster.Infrastructure.Persistence.ExerciseBank;
@@ -56,6 +59,14 @@ public static class DependencyInjection
             provider => provider.EnableRetryOnFailure(3)));
         services.AddScoped<IExamAttemptRepository, EfExamAttemptRepository>();
         services.AddScoped<IAdminUserReader, AdminUserReader>();
+        services.AddScoped<IAdminAiCostReader, EfAdminAiCostReader>();
+        services.AddOptions<AiPricingOptions>().Bind(configuration.GetSection(AiPricingOptions.SectionName))
+            .Validate(options => options.AzurePronunciationUsdPerHour >= 0 && options.AzureSttUsdPerHour >= 0 &&
+                options.GeminiModels.Values.Append(options.GeminiDefault)
+                    .All(rate => rate.InputUsdPerMillion >= 0 && rate.OutputUsdPerMillion >= 0),
+                "AI pricing rates must be nonnegative.").ValidateOnStart();
+        services.AddSingleton<IAiCostEstimator, AiCostEstimator>();
+        services.AddSingleton<IAiUsageLogger, EfAiUsageLogger>();
         services.AddScoped<IAdminUserRepository, EfAdminUserRepository>();
         services.AddScoped<IExamRepository, EfExamRepository>();
         services.AddScoped<ILrExerciseBankRepository, EfLrExerciseBankRepository>();

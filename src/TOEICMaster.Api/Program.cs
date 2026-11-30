@@ -45,6 +45,8 @@ builder.Services.AddInfrastructure(builder.Configuration);
 builder.Services.AddPronunciation(builder.Configuration);
 builder.Services.AddAuthorization(options => options.AddPolicy("AccountAdministration",
     policy => policy.RequireAuthenticatedUser().RequireRole("Admin")));
+builder.Services.AddAuthorization(options => options.AddPolicy("AiCostMonitoring",
+    policy => policy.RequireAuthenticatedUser().RequireRole("Admin", "Operator")));
 builder.Services.AddAuthorization(options => options.AddPolicy("WritingAdministration",
     policy => policy.RequireAuthenticatedUser().RequireRole("Admin")));
 builder.Services.AddAuthorization(options => options.AddPolicy("SpeakingAdministration",

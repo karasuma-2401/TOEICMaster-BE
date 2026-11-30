@@ -2,8 +2,10 @@ using System.Net;
 using System.Text;
 using System.Text.Json;
 using Microsoft.Extensions.Options;
+using TOEICMaster.Application.AiUsage;
 using TOEICMaster.Application.Speaking.Evaluations;
 using TOEICMaster.Domain.Entities;
+using TOEICMaster.Infrastructure.AiUsage;
 
 namespace TOEICMaster.Infrastructure.Speaking.Evaluations;
 
@@ -13,14 +15,15 @@ namespace TOEICMaster.Infrastructure.Speaking.Evaluations;
 /// chunk scores are combined weighted by duration. Answers are open-ended, so assessment runs unscripted.
 /// </summary>
 public sealed class AzureSpeakingSpeechAssessor(HttpClient httpClient, IOptions<AzureSpeechOptions> options,
-    ISpeakingAudioConverter converter) : ISpeakingSpeechAssessor
+    ISpeakingAudioConverter converter, IAiUsageLogger? usageLogger = null, TimeProvider? timeProvider = null)
+    : ISpeakingSpeechAssessor
 {
     private const string WavContentType = "audio/wav; codecs=audio/pcm; samplerate=16000";
     private const double IssueThreshold = 60;
     private static readonly string[] NoSpeechStatuses = ["NoMatch", "InitialSilenceTimeout", "BabbleTimeout"];
 
     public async Task<SpeakingSpeechResult> AssessAsync(byte[] audio, string contentType, string locale,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken, SpeakingSpeechUsageContext? usageContext = null)
     {
         var configuration = options.Value;
         if (!configuration.Enabled || string.IsNullOrWhiteSpace(configuration.Key))
@@ -30,37 +33,28 @@ public sealed class AzureSpeakingSpeechAssessor(HttpClient httpClient, IOptions<
         var chunks = await converter.ToWavChunksAsync(audio, contentType, cancellationToken);
         var results = new List<ChunkResult>();
         foreach (var chunk in chunks)
-            results.Add(await AssessChunkAsync(chunk, locale, cancellationToken));
+            results.Add(await AssessChunkAsync(chunk, locale, usageContext, cancellationToken));
         return Combine(results);
     }
 
     private async Task<ChunkResult> AssessChunkAsync(SpeakingWavChunk chunk, string locale,
-        CancellationToken cancellationToken)
+        SpeakingSpeechUsageContext? usageContext, CancellationToken cancellationToken)
     {
         var prosody = locale.Equals("en-US", StringComparison.OrdinalIgnoreCase);
-        var (status, root) = await SendAsync(chunk, locale, Assessment(null, prosody), cancellationToken);
-        if (status == HttpStatusCode.BadRequest)
-        {
-            // Some resources reject an assessment without reference text. Fall back to recognising the speech
-            // first and assessing it against its own transcript, which is how unscripted assessment works.
-            var (plainStatus, plain) = await SendAsync(chunk, locale, null, cancellationToken);
-            EnsureSuccess(plainStatus);
-            using (plain)
-            {
-                var recognized = Recognition(plain!.RootElement, chunk.Seconds, requireScores: false);
-                if (!recognized.Recognized)
-                    return recognized;
-                (status, root) = await SendAsync(chunk, locale, Assessment(recognized.Lexical, prosody),
-                    cancellationToken);
-            }
-        }
-        EnsureSuccess(status);
-        using (root)
-            return Recognition(root!.RootElement, chunk.Seconds, requireScores: true);
+        var assessment = await SendAsync(chunk, locale, Assessment(null, prosody), true, usageContext, cancellationToken);
+        if (assessment is not null)
+            return assessment;
+
+        // Some resources reject unscripted assessment. Recognize the speech, then assess it against its transcript.
+        var recognized = (await SendAsync(chunk, locale, null, false, usageContext, cancellationToken))!;
+        if (!recognized.Recognized)
+            return recognized;
+        return (await SendAsync(chunk, locale, Assessment(recognized.Lexical, prosody), false, usageContext,
+            cancellationToken))!;
     }
 
-    private async Task<(HttpStatusCode Status, JsonDocument? Body)> SendAsync(SpeakingWavChunk chunk, string locale,
-        string? assessmentHeader, CancellationToken cancellationToken)
+    private async Task<ChunkResult?> SendAsync(SpeakingWavChunk chunk, string locale, string? assessmentHeader,
+        bool canFallback, SpeakingSpeechUsageContext? usageContext, CancellationToken cancellationToken)
     {
         var configuration = options.Value;
         var uri = new Uri(configuration.SpeechToTextBaseUri(),
@@ -76,41 +70,60 @@ public sealed class AzureSpeakingSpeechAssessor(HttpClient httpClient, IOptions<
 
         using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
         timeout.CancelAfter(TimeSpan.FromSeconds(configuration.RequestTimeoutSeconds));
-        HttpResponseMessage response;
+        cancellationToken.ThrowIfCancellationRequested();
+        var usage = new AiUsageCall(usageLogger, timeProvider ?? TimeProvider.System, AiProvider.AzureSpeech,
+            AiUsageFeature.SpeakingSpeech, assessmentHeader is null ? AiCostEstimator.AzureSttModel : AiCostEstimator.AzurePronunciationModel,
+            usageContext?.AttemptId, usageContext?.UserId);
         try
         {
-            response = await httpClient.SendAsync(request, timeout.Token);
+            using var response = await httpClient.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, timeout.Token);
+            if (response.StatusCode == HttpStatusCode.BadRequest && canFallback)
+            {
+                usage.Fail("HTTP_400_FALLBACK", true);
+                return null;
+            }
+            if (!response.IsSuccessStatusCode)
+                throw ToProviderException(response);
+
+            usage.BilledAudioSeconds = (decimal)chunk.Seconds;
+            using var body = await JsonDocument.ParseAsync(await response.Content.ReadAsStreamAsync(timeout.Token),
+                cancellationToken: timeout.Token);
+            var result = Recognition(body.RootElement, chunk.Seconds, requireScores: assessmentHeader is not null);
+            usage.Succeed();
+            return result;
         }
         catch (OperationCanceledException exception) when (!cancellationToken.IsCancellationRequested)
         {
+            usage.Fail("SPEECH_TIMEOUT", true);
             throw new SpeakingEvaluatorException("SPEECH_TIMEOUT",
                 "Speech recognition is taking longer than expected. The system will retry.", true,
                 innerException: exception);
         }
-        catch (HttpRequestException exception)
+        catch (Exception exception) when (exception is HttpRequestException or IOException)
         {
+            usage.Fail("SPEECH_NETWORK_ERROR", true);
             throw new SpeakingEvaluatorException("SPEECH_NETWORK_ERROR",
                 "Could not connect to the speech recognition service. The system will retry.", true, innerException: exception);
         }
-
-        using (response)
+        catch (SpeakingEvaluatorException exception)
         {
-            if (!response.IsSuccessStatusCode)
-            {
-                if (response.StatusCode != HttpStatusCode.BadRequest)
-                    throw ToProviderException(response);
-                return (response.StatusCode, null);
-            }
-            try
-            {
-                var body = await JsonDocument.ParseAsync(await response.Content.ReadAsStreamAsync(cancellationToken),
-                    cancellationToken: cancellationToken);
-                return (response.StatusCode, body);
-            }
-            catch (JsonException exception)
-            {
-                throw InvalidResponse(exception);
-            }
+            usage.Fail(exception.FailureCode, exception.IsTransient);
+            throw;
+        }
+        catch (Exception exception) when (exception is JsonException or InvalidOperationException)
+        {
+            var failure = InvalidResponse(exception);
+            usage.Fail(failure.FailureCode, failure.IsTransient);
+            throw failure;
+        }
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+        {
+            usage.Fail("CANCELLED", true);
+            throw;
+        }
+        finally
+        {
+            await usage.LogAsync(cancellationToken);
         }
     }
 
@@ -128,13 +141,6 @@ public sealed class AzureSpeakingSpeechAssessor(HttpClient httpClient, IOptions<
         if (referenceText is not null)
             parameters["ReferenceText"] = referenceText;
         return Convert.ToBase64String(Encoding.UTF8.GetBytes(JsonSerializer.Serialize(parameters)));
-    }
-
-    private static void EnsureSuccess(HttpStatusCode status)
-    {
-        if (status == HttpStatusCode.BadRequest)
-            throw new SpeakingEvaluatorException("SPEECH_REJECTED",
-                "The speech recognition service could not process this recording.", false);
     }
 
     internal static ChunkResult Recognition(JsonElement root, double seconds, bool requireScores)

@@ -3,7 +3,7 @@ using MediatR;
 
 namespace TOEICMaster.Application.Pronunciation;
 
-public sealed record AssessPronunciationCommand(byte[] Audio, string ReferenceText, string? Locale)
+public sealed record AssessPronunciationCommand(byte[] Audio, string ReferenceText, string? Locale, Guid? UserId = null)
     : IRequest<PronunciationAssessmentDto>;
 
 public static class PronunciationRules
@@ -59,6 +59,6 @@ public sealed class AssessPronunciationCommandHandler(IPronunciationAssessor ass
                           throw PronunciationAssessmentException.InvalidAudio(
                               "Unsupported recording format (WebM, Ogg, MP4, or WAV).");
         return assessor.AssessAsync(request.Audio, contentType, request.ReferenceText.Trim(),
-            request.Locale ?? PronunciationRules.DefaultLocale, cancellationToken);
+            request.Locale ?? PronunciationRules.DefaultLocale, cancellationToken, request.UserId);
     }
 }

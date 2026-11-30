@@ -47,7 +47,7 @@ public sealed class PronunciationController(ISender sender) : ControllerBase
         try
         {
             return Ok(await sender.Send(new AssessPronunciationCommand(audio, referenceText ?? string.Empty,
-                string.IsNullOrWhiteSpace(locale) ? null : locale.Trim()), cancellationToken));
+                string.IsNullOrWhiteSpace(locale) ? null : locale.Trim(), User.GetRequiredUserId()), cancellationToken));
         }
         catch (PronunciationAssessmentException exception)
         {
