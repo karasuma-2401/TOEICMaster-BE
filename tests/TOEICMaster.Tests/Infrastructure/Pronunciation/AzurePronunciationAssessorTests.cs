@@ -2,8 +2,12 @@ using System.Net;
 using System.Text;
 using System.Text.Json;
 using Microsoft.Extensions.Options;
+using TOEICMaster.Application.AiUsage;
 using TOEICMaster.Application.Pronunciation;
+using TOEICMaster.Domain.Entities;
+using TOEICMaster.Infrastructure.AiUsage;
 using TOEICMaster.Infrastructure.Pronunciation;
+using TOEICMaster.Tests.TestDoubles;
 
 namespace TOEICMaster.Tests.Infrastructure.Pronunciation;
 
@@ -108,6 +112,7 @@ public sealed class AzurePronunciationAssessorTests
     [Theory]
     [InlineData("""{"RecognitionStatus":"NoMatch"}""")]
     [InlineData("""{"RecognitionStatus":"InitialSilenceTimeout"}""")]
+    [InlineData("""{"RecognitionStatus":"BabbleTimeout"}""")]
     [InlineData("""{"RecognitionStatus":"Success","NBest":[]}""")]
     public void Silence_becomes_NoSpeech(string body)
     {
@@ -137,28 +142,59 @@ public sealed class AzurePronunciationAssessorTests
     }
 
     [Fact]
+    public async Task Meters_the_ipa_fallback_and_bills_the_silent_retry_with_the_caller()
+    {
+        var logger = new RecordingAiUsageLogger();
+        var userId = Guid.NewGuid();
+        var responses = new Queue<HttpResponseMessage>([new(HttpStatusCode.BadRequest), Json("""{"RecognitionStatus":"NoMatch"}""")]);
+        var handler = new StubHandler(_ => responses.Dequeue());
+        var assessor = Assessor(handler, new StubConverter(new PronunciationWav([1], 1.75)), logger);
+
+        var result = await assessor.AssessAsync([9], "audio/webm", "think", "en-US", CancellationToken.None, userId);
+
+        Assert.Equal(PronunciationRecognitionStatus.NoSpeech, result.RecognitionStatus);
+        Assert.Equal(2, handler.Requests.Count);
+        Assert.Equal(new (AiUsageStatus, string?, decimal?, bool)[]
+        {
+            (AiUsageStatus.Retried, "HTTP_400_FALLBACK", null, false),
+            (AiUsageStatus.Succeeded, null, 1.75m, true)
+        }, logger.Records.Select(usage => (usage.Status, usage.FailureCode, usage.AudioDurationSeconds, usage.IsBillable)));
+        Assert.All(logger.Records, usage =>
+        {
+            Assert.Equal((AiProvider.AzureSpeech, AiUsageFeature.Pronunciation, AiCostEstimator.AzurePronunciationModel),
+                (usage.Provider, usage.Feature, usage.Model));
+            Assert.Equal(userId, usage.UserId);
+            Assert.Null(usage.AttemptId);
+        });
+    }
+
+    [Fact]
     public async Task Recordings_longer_than_ten_seconds_are_rejected_without_calling_azure()
     {
         var handler = new StubHandler(_ => Json(Think));
-        var assessor = Assessor(handler, new StubConverter(new PronunciationWav([1], 11)));
+        var logger = new RecordingAiUsageLogger();
+        var assessor = Assessor(handler, new StubConverter(new PronunciationWav([1], 11)), logger);
 
         var error = await Assert.ThrowsAsync<PronunciationAssessmentException>(() =>
             assessor.AssessAsync([9], "audio/webm", "think", "en-US", CancellationToken.None));
 
         Assert.Equal(PronunciationFailureKind.InvalidAudio, error.Kind);
         Assert.Empty(handler.Requests);
+        Assert.Empty(logger.Records);
     }
 
     [Fact]
     public async Task Near_empty_recordings_return_NoSpeech_without_calling_azure()
     {
         var handler = new StubHandler(_ => Json(Think));
-        var assessor = Assessor(handler, new StubConverter(new PronunciationWav([1], 0.1)));
+        var logger = new RecordingAiUsageLogger();
+        var assessor = Assessor(handler, new StubConverter(new PronunciationWav([1], 0.1)), logger);
 
         var result = await assessor.AssessAsync([9], "audio/webm", "think", "en-US", CancellationToken.None);
 
         Assert.Equal(PronunciationRecognitionStatus.NoSpeech, result.RecognitionStatus);
         Assert.Empty(handler.Requests);
+        Assert.Empty(logger.Records);
     }
 
     [Theory]
@@ -180,22 +216,54 @@ public sealed class AzurePronunciationAssessorTests
         Assert.DoesNotContain("internal", error.Message, StringComparison.OrdinalIgnoreCase);
     }
 
-    [Fact]
-    public async Task Network_failures_and_invalid_json_are_provider_errors()
+    [Theory]
+    [InlineData("not json")]
+    [InlineData("""{"RecognitionStatus":"Success","NBest":[{"Display":"Think.","AccuracyScore":70}]}""")]
+    [InlineData("""{"RecognitionStatus":"Success"}""")]
+    [InlineData("""{"RecognitionStatus":"Success","NBest":{}}""")]
+    public async Task Network_failures_and_invalid_responses_keep_the_public_error_but_meter_differently(string responseBody)
     {
+        var logger = new RecordingAiUsageLogger();
         var offline = Assessor(new StubHandler(_ => throw new HttpRequestException("connection refused")),
-            new StubConverter(new PronunciationWav([1], 1)));
-        var garbage = Assessor(new StubHandler(_ => Json("not json")),
-            new StubConverter(new PronunciationWav([1], 1)));
+            new StubConverter(new PronunciationWav([1], 1)), logger);
+        var garbage = Assessor(new StubHandler(_ => Json(responseBody)),
+            new StubConverter(new PronunciationWav([1], 1)), logger);
 
-        Assert.Equal(PronunciationFailureKind.ProviderError, (await Assert.ThrowsAsync<PronunciationAssessmentException>(
-            () => offline.AssessAsync([9], "audio/webm", "think", "en-US", CancellationToken.None))).Kind);
-        Assert.Equal(PronunciationFailureKind.ProviderError, (await Assert.ThrowsAsync<PronunciationAssessmentException>(
-            () => garbage.AssessAsync([9], "audio/webm", "think", "en-US", CancellationToken.None))).Kind);
+        foreach (var assessor in new[] { offline, garbage })
+        {
+            var failure = await Assert.ThrowsAsync<PronunciationAssessmentException>(
+                () => assessor.AssessAsync([9], "audio/webm", "think", "en-US", CancellationToken.None));
+            Assert.Equal((PronunciationFailureKind.ProviderError, "SPEECH_PROVIDER_ERROR"), (failure.Kind, failure.Code));
+        }
+
+        Assert.Collection(logger.Records,
+            usage => Assert.Equal((AiUsageStatus.Failed, "NETWORK_ERROR", (decimal?)null, false),
+                (usage.Status, usage.FailureCode, usage.AudioDurationSeconds, usage.IsBillable)),
+            usage => Assert.Equal((AiUsageStatus.Failed, "INVALID_RESPONSE", 1m, true),
+                (usage.Status, usage.FailureCode, usage.AudioDurationSeconds, usage.IsBillable)));
     }
 
-    private static AzurePronunciationAssessor Assessor(StubHandler handler, StubConverter converter) =>
-        new(new HttpClient(handler), Options.Create(Azure), converter);
+    [Fact]
+    public async Task Truncated_success_response_keeps_the_public_error_and_billed_network_failure()
+    {
+        var logger = new RecordingAiUsageLogger();
+        var handler = new StubHandler(_ => TruncatedHttpResponse.Ok());
+        var assessor = Assessor(handler, new StubConverter(new PronunciationWav([1], 2.5)), logger);
+
+        var failure = await Assert.ThrowsAsync<PronunciationAssessmentException>(
+            () => assessor.AssessAsync([9], "audio/webm", "think", "en-US", CancellationToken.None));
+
+        Assert.Equal((PronunciationFailureKind.ProviderError, "SPEECH_PROVIDER_ERROR"), (failure.Kind, failure.Code));
+        Assert.IsType<HttpIOException>(failure.InnerException);
+        Assert.DoesNotContain(TruncatedHttpResponse.TransportDetail, failure.Message);
+        Assert.Single(handler.Requests);
+        var usage = Assert.Single(logger.Records);
+        Assert.Equal((AiUsageStatus.Failed, "NETWORK_ERROR", 2.5m, true),
+            (usage.Status, usage.FailureCode, usage.AudioDurationSeconds, usage.IsBillable));
+    }
+
+    private static AzurePronunciationAssessor Assessor(StubHandler handler, StubConverter converter,
+        IAiUsageLogger? logger = null) => new(new HttpClient(handler), Options.Create(Azure), converter, logger);
 
     private static HttpResponseMessage Json(string body) => new(HttpStatusCode.OK)
     {

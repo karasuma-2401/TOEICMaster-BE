@@ -83,7 +83,7 @@ public sealed class AssessPronunciationTests
         public CancellationToken Token { get; private set; }
 
         public Task<PronunciationAssessmentDto> AssessAsync(byte[] audio, string contentType, string referenceText,
-            string locale, CancellationToken cancellationToken)
+            string locale, CancellationToken cancellationToken, Guid? userId = null)
         {
             Calls++;
             (ContentType, ReferenceText, Locale, Token) = (contentType, referenceText, locale, cancellationToken);

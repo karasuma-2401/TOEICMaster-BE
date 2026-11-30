@@ -2,10 +2,13 @@ using System.Net;
 using System.Text;
 using System.Text.Json;
 using Microsoft.Extensions.Options;
+using TOEICMaster.Application.AiUsage;
 using TOEICMaster.Application.Speaking.Evaluations;
 using TOEICMaster.Domain.Entities;
+using TOEICMaster.Infrastructure.AiUsage;
 using TOEICMaster.Infrastructure.Speaking.Evaluations;
 using TOEICMaster.Infrastructure.Writing.Evaluations;
+using TOEICMaster.Tests.TestDoubles;
 
 namespace TOEICMaster.Tests.Infrastructure.Speaking;
 
@@ -70,30 +73,47 @@ public sealed class SpeakingEvaluationProviderTests
                 ? Json(Recognized("Hello there.", 70, 70, 70, 70, nested: false))
                 : new HttpResponseMessage(HttpStatusCode.BadRequest)
             : Json("""{"RecognitionStatus":"Success","DisplayText":"Hello there.","NBest":[{"Lexical":"hello there","Display":"Hello there."}]}"""));
-        var assessor = Assessor(handler, new StubConverter(new SpeakingWavChunk([1], 3)));
+        var logger = new RecordingAiUsageLogger();
+        var usageContext = new SpeakingSpeechUsageContext(Guid.NewGuid(), Guid.NewGuid());
+        var assessor = Assessor(handler, new StubConverter(new SpeakingWavChunk([1], 3)), logger);
 
-        var result = await assessor.AssessAsync([9], "audio/webm", "en-US", CancellationToken.None);
+        var result = await assessor.AssessAsync([9], "audio/webm", "en-US", CancellationToken.None, usageContext);
 
         Assert.Equal(3, handler.Requests.Count);
         using var reference = JsonDocument.Parse(Encoding.UTF8.GetString(
             Convert.FromBase64String(handler.Requests[2].Headers["Pronunciation-Assessment"])));
         Assert.Equal("hello there", reference.RootElement.GetProperty("ReferenceText").GetString());
         Assert.Equal(70, result.PronunciationScore);
+        Assert.Equal(new (string, AiUsageStatus, string?, decimal?, bool)[]
+        {
+            (AiCostEstimator.AzurePronunciationModel, AiUsageStatus.Retried, "HTTP_400_FALLBACK", null, false),
+            (AiCostEstimator.AzureSttModel, AiUsageStatus.Succeeded, null, 3m, true),
+            (AiCostEstimator.AzurePronunciationModel, AiUsageStatus.Succeeded, null, 3m, true)
+        }, logger.Records.Select(usage => (usage.Model, usage.Status, usage.FailureCode, usage.AudioDurationSeconds, usage.IsBillable)));
+        Assert.All(logger.Records, usage =>
+        {
+            Assert.Equal((AiProvider.AzureSpeech, AiUsageFeature.SpeakingSpeech, usageContext.AttemptId, usageContext.UserId),
+                (usage.Provider, usage.Feature, usage.AttemptId, usage.UserId));
+            Assert.True(usage.LatencyMs >= 0);
+        });
     }
 
     [Fact]
     public async Task Silence_and_undecodable_audio_are_reported_as_no_speech()
     {
+        var logger = new RecordingAiUsageLogger();
         var silent = Assessor(new StubHandler(_ => Json("""{"RecognitionStatus":"InitialSilenceTimeout"}""")),
-            new StubConverter(new SpeakingWavChunk([1], 10)));
+            new StubConverter(new SpeakingWavChunk([1], 10)), logger);
         Assert.Equal(SpeakingRecognitionStatus.NoSpeech,
             (await silent.AssessAsync([9], "audio/webm", "en-US", CancellationToken.None)).Status);
 
         var handler = new StubHandler(_ => throw new InvalidOperationException("no request expected"));
-        var empty = Assessor(handler, new StubConverter());
+        var empty = Assessor(handler, new StubConverter(), logger);
         var result = await empty.AssessAsync([9], "audio/webm", "en-US", CancellationToken.None);
         Assert.Equal((SpeakingRecognitionStatus.NoSpeech, 0d), (result.Status, result.AudioSeconds));
         Assert.Empty(handler.Requests);
+        var usage = Assert.Single(logger.Records);
+        Assert.Equal((AiUsageStatus.Succeeded, 10m, true), (usage.Status, usage.AudioDurationSeconds, usage.IsBillable));
     }
 
     [Theory]
@@ -109,6 +129,28 @@ public sealed class SpeakingEvaluationProviderTests
             assessor.AssessAsync([9], "audio/webm", "en-US", CancellationToken.None));
 
         Assert.Equal((code, transient), (error.FailureCode, error.IsTransient));
+    }
+
+    [Theory]
+    [InlineData(false, null)]
+    [InlineData(true, 3)]
+    public async Task Azure_transport_failures_retry_and_bill_only_after_successful_headers(bool receivedHeaders, int? seconds)
+    {
+        var logger = new RecordingAiUsageLogger();
+        var handler = new StubHandler(_ => receivedHeaders ? TruncatedHttpResponse.Ok() :
+            throw new HttpRequestException("connection refused"));
+        var assessor = Assessor(handler, new StubConverter(new SpeakingWavChunk([1], 3)), logger);
+
+        var error = await Assert.ThrowsAsync<SpeakingEvaluatorException>(() =>
+            assessor.AssessAsync([9], "audio/webm", "en-US", CancellationToken.None));
+
+        Assert.Equal(("SPEECH_NETWORK_ERROR", true), (error.FailureCode, error.IsTransient));
+        if (receivedHeaders)
+            Assert.IsType<HttpIOException>(error.InnerException);
+        Assert.Single(handler.Requests);
+        var usage = Assert.Single(logger.Records);
+        Assert.Equal((AiUsageStatus.Retried, "SPEECH_NETWORK_ERROR", (decimal?)seconds, receivedHeaders),
+            (usage.Status, usage.FailureCode, usage.AudioDurationSeconds, usage.IsBillable));
     }
 
     [Fact]
@@ -270,8 +312,11 @@ public sealed class SpeakingEvaluationProviderTests
     [Fact]
     public async Task Gemini_grades_transcripts_with_the_header_key_and_a_json_schema()
     {
+        var logger = new RecordingAiUsageLogger();
+        var attemptId = Guid.NewGuid();
         var handler = new StubHandler(_ => Json(JsonSerializer.Serialize(new
         {
+            usageMetadata = new { promptTokenCount = 100, candidatesTokenCount = 20, totalTokenCount = 120 },
             candidates = new[]
             {
                 new
@@ -295,11 +340,11 @@ public sealed class SpeakingEvaluationProviderTests
         })));
         var evaluator = new GeminiSpeakingLanguageEvaluator(
             new HttpClient(handler) { BaseAddress = new Uri("https://generativelanguage.googleapis.com/") },
-            Options.Create(new GeminiOptions { Enabled = true, ApiKey = "gemini-key" }));
+            Options.Create(new GeminiOptions { Enabled = true, ApiKey = "gemini-key" }), logger);
 
         var result = await evaluator.EvaluateAsync(new SpeakingLanguageWork(Guid.NewGuid(), "gemini-test",
             "toeic-speaking-v1", [new SpeakingLanguageItem(2, 3, 1, """{"part":3,"questions":["a","b","c"]}""",
-                """{"rubricNotes":"r","modelAnswer":"m"}""", "I read every day.", 80, 75, 70, null, [])]),
+                """{"rubricNotes":"r","modelAnswer":"m"}""", "I read every day.", 80, 75, 70, null, [])], AttemptId: attemptId),
             CancellationToken.None);
 
         var request = Assert.Single(handler.Requests);
@@ -312,30 +357,89 @@ public sealed class SpeakingEvaluationProviderTests
         Assert.Contains("responseJsonSchema", body);
         Assert.Equal(("Pretty good.", 75, 60, 90), (result.Summary, result.Items[0].GrammarScore,
             result.Items[0].VocabularyScore, result.Items[0].RelevanceScore));
+        var usage = Assert.Single(logger.Records);
+        Assert.Equal((AiUsageFeature.SpeakingLanguage, attemptId, AiUsageStatus.Succeeded, 100, 20, 120),
+            (usage.Feature, usage.AttemptId, usage.Status, usage.InputTokens, usage.OutputTokens, usage.TotalTokens));
+        Assert.Null(usage.UserId);
     }
 
     [Fact]
     public async Task Gemini_quota_errors_are_retried_and_a_missing_key_is_not()
     {
-        var work = new SpeakingLanguageWork(Guid.NewGuid(), "gemini-test", "v1", []);
+        var logger = new RecordingAiUsageLogger();
+        var work = new SpeakingLanguageWork(Guid.NewGuid(), "gemini-test", "v1",
+            [new SpeakingLanguageItem(2, 3, 1, "{}", "{}", "Answer.", 80, 75, 70, null, [])]);
         var busy = new GeminiSpeakingLanguageEvaluator(
             new HttpClient(new StubHandler(_ => new HttpResponseMessage(HttpStatusCode.TooManyRequests)))
             {
                 BaseAddress = new Uri("https://generativelanguage.googleapis.com/")
-            }, Options.Create(new GeminiOptions { Enabled = true, ApiKey = "k" }));
+            }, Options.Create(new GeminiOptions { Enabled = true, ApiKey = "k" }), logger);
         var quota = await Assert.ThrowsAsync<SpeakingEvaluatorException>(() =>
             busy.EvaluateAsync(work, CancellationToken.None));
         Assert.Equal(("QUOTA", true), (quota.FailureCode, quota.IsTransient));
 
         var unconfigured = new GeminiSpeakingLanguageEvaluator(new HttpClient(),
-            Options.Create(new GeminiOptions { Enabled = false }));
+            Options.Create(new GeminiOptions { Enabled = false }), logger);
         var missing = await Assert.ThrowsAsync<SpeakingEvaluatorException>(() =>
             unconfigured.EvaluateAsync(work, CancellationToken.None));
         Assert.Equal(("NOT_CONFIGURED", false), (missing.FailureCode, missing.IsTransient));
+        Assert.Equal(new (AiUsageStatus, string?, bool)[] { (AiUsageStatus.Retried, "QUOTA", false), (AiUsageStatus.Failed, "NOT_CONFIGURED", false) },
+            logger.Records.Select(usage => (usage.Status, usage.FailureCode, usage.IsBillable)));
     }
 
-    private static AzureSpeakingSpeechAssessor Assessor(StubHandler handler, ISpeakingAudioConverter converter) =>
-        new(new HttpClient(handler), Options.Create(Azure), converter);
+    [Fact]
+    public async Task Gemini_skips_empty_work_and_preserves_tokens_on_an_invalid_candidate()
+    {
+        var logger = new RecordingAiUsageLogger();
+        var handler = new StubHandler(_ => Json("""{"candidates":[{}],"usageMetadata":{"promptTokenCount":50,"totalTokenCount":50}}"""));
+        var evaluator = new GeminiSpeakingLanguageEvaluator(
+            new HttpClient(handler) { BaseAddress = new Uri("https://example.test/") },
+            Options.Create(new GeminiOptions { Enabled = true, ApiKey = "test" }), logger);
+        var work = new SpeakingLanguageWork(Guid.NewGuid(), "gemini-test", "v1",
+            [new SpeakingLanguageItem(2, 3, 1, "{}", "{}", "Answer.", 80, 75, 70, null, [])]);
+
+        await Assert.ThrowsAsync<SpeakingEvaluatorException>(() => evaluator.EvaluateAsync(work with { Items = [] }, CancellationToken.None));
+        Assert.Empty(handler.Requests);
+        Assert.Empty(logger.Records);
+        await Assert.ThrowsAsync<SpeakingEvaluatorException>(() => evaluator.EvaluateAsync(work, CancellationToken.None));
+        Assert.Single(handler.Requests);
+        var usage = Assert.Single(logger.Records);
+        Assert.Equal((AiUsageStatus.Retried, "INVALID_RESPONSE", 50, true),
+            (usage.Status, usage.FailureCode, usage.TotalTokens, usage.IsBillable));
+    }
+
+    private static AzureSpeakingSpeechAssessor Assessor(StubHandler handler, ISpeakingAudioConverter converter,
+        IAiUsageLogger? logger = null) => new(new HttpClient(handler), Options.Create(Azure), converter, logger);
+
+    [Fact]
+    public async Task Gemini_cancellation_during_request_preparation_never_dispatches_or_meters()
+    {
+        using var cancellation = new CancellationTokenSource();
+        var logger = new RecordingAiUsageLogger();
+        var handler = new StubHandler(_ => Json("{}"));
+        var evaluator = new GeminiSpeakingLanguageEvaluator(
+            new HttpClient(handler) { BaseAddress = new Uri("https://example.test/") },
+            new CancelDuringConfiguration(cancellation), logger);
+        var work = new SpeakingLanguageWork(Guid.NewGuid(), "gemini-test", "v1",
+            [new SpeakingLanguageItem(2, 3, 1, "{}", "{}", "Answer.", 80, 75, 70, null, [])]);
+
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => evaluator.EvaluateAsync(work, cancellation.Token));
+
+        Assert.Empty(handler.Requests);
+        Assert.Empty(logger.Records);
+    }
+
+    private sealed class CancelDuringConfiguration(CancellationTokenSource cancellation) : IOptions<GeminiOptions>
+    {
+        public GeminiOptions Value
+        {
+            get
+            {
+                cancellation.Cancel();
+                return new GeminiOptions { Enabled = true, ApiKey = "test" };
+            }
+        }
+    }
 
     private static string Recognized(string display, double accuracy, double fluency, double? prosody,
         double pronunciation, bool nested)

@@ -2,7 +2,10 @@ using System.Net;
 using System.Text;
 using System.Text.Json;
 using Microsoft.Extensions.Options;
+using TOEICMaster.Application.AiUsage;
 using TOEICMaster.Application.Pronunciation;
+using TOEICMaster.Domain.Entities;
+using TOEICMaster.Infrastructure.AiUsage;
 
 namespace TOEICMaster.Infrastructure.Pronunciation;
 
@@ -13,14 +16,15 @@ namespace TOEICMaster.Infrastructure.Pronunciation;
 /// back in the IPA alphabet with the five most likely candidates each.
 /// </summary>
 public sealed class AzurePronunciationAssessor(HttpClient httpClient, IOptions<PronunciationSpeechOptions> options,
-    IPronunciationAudioConverter converter) : IPronunciationAssessor
+    IPronunciationAudioConverter converter, IAiUsageLogger? usageLogger = null, TimeProvider? timeProvider = null)
+    : IPronunciationAssessor
 {
     private const string WavContentType = "audio/wav; codecs=audio/pcm; samplerate=16000";
     private const double MinimumSeconds = 0.2;
     private static readonly string[] NoSpeechStatuses = ["NoMatch", "InitialSilenceTimeout", "BabbleTimeout"];
 
     public async Task<PronunciationAssessmentDto> AssessAsync(byte[] audio, string contentType,
-        string referenceText, string locale, CancellationToken cancellationToken)
+        string referenceText, string locale, CancellationToken cancellationToken, Guid? userId = null)
     {
         var configuration = options.Value;
         if (!configuration.IsConfigured)
@@ -32,23 +36,13 @@ public sealed class AzurePronunciationAssessor(HttpClient httpClient, IOptions<P
         if (wav.Seconds < MinimumSeconds)
             return PronunciationAssessmentDto.NoSpeech(referenceText);
 
-        var (status, document) = await SendAsync(wav.Wav, locale, AssessmentHeader(referenceText, ipa: true),
-            cancellationToken);
-        if (status == HttpStatusCode.BadRequest)
-        {
-            // Like Speaking's fallback: some resources reject part of the parameters (here the IPA alphabet or
-            // phoneme candidates). Retry once with default phoneme symbols; the word scores still come back.
-            (status, document) = await SendAsync(wav.Wav, locale, AssessmentHeader(referenceText, ipa: false),
-                cancellationToken);
-            if (status == HttpStatusCode.BadRequest)
-                throw PronunciationAssessmentException.Rejected();
-        }
-        using (document)
-            return Parse(document!.RootElement, referenceText);
+        var result = await SendAsync(wav, locale, referenceText, true, userId, cancellationToken);
+        // Some resources reject IPA parameters. Retry once with default phoneme symbols.
+        return result ?? (await SendAsync(wav, locale, referenceText, false, userId, cancellationToken))!;
     }
 
-    private async Task<(HttpStatusCode Status, JsonDocument? Body)> SendAsync(byte[] wav, string locale,
-        string assessmentHeader, CancellationToken cancellationToken)
+    private async Task<PronunciationAssessmentDto?> SendAsync(PronunciationWav wav, string locale,
+        string referenceText, bool ipa, Guid? userId, CancellationToken cancellationToken)
     {
         var configuration = options.Value;
         var uri = new Uri(configuration.SpeechToTextBaseUri(),
@@ -57,43 +51,67 @@ public sealed class AzurePronunciationAssessor(HttpClient httpClient, IOptions<P
         using var request = new HttpRequestMessage(HttpMethod.Post, uri);
         request.Headers.Add("Ocp-Apim-Subscription-Key", configuration.Key);
         request.Headers.Accept.ParseAdd("application/json");
-        request.Headers.Add("Pronunciation-Assessment", assessmentHeader);
-        request.Content = new ByteArrayContent(wav);
+        request.Headers.Add("Pronunciation-Assessment", AssessmentHeader(referenceText, ipa));
+        request.Content = new ByteArrayContent(wav.Wav);
         request.Content.Headers.TryAddWithoutValidation("Content-Type", WavContentType);
 
         using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
         timeout.CancelAfter(TimeSpan.FromSeconds(configuration.RequestTimeoutSeconds));
-        HttpResponseMessage response;
+        cancellationToken.ThrowIfCancellationRequested();
+        var usage = new AiUsageCall(usageLogger, timeProvider ?? TimeProvider.System, AiProvider.AzureSpeech,
+            AiUsageFeature.Pronunciation, AiCostEstimator.AzurePronunciationModel, null, userId);
         try
         {
-            response = await httpClient.SendAsync(request, timeout.Token);
+            using var response = await httpClient.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, timeout.Token);
+            if (response.StatusCode == HttpStatusCode.BadRequest && ipa)
+            {
+                usage.Fail("HTTP_400_FALLBACK", true);
+                return null;
+            }
+            if (!response.IsSuccessStatusCode)
+                throw response.StatusCode switch
+                {
+                    HttpStatusCode.BadRequest => PronunciationAssessmentException.Rejected(),
+                    HttpStatusCode.Unauthorized or HttpStatusCode.Forbidden => PronunciationAssessmentException.NotConfigured(),
+                    _ => PronunciationAssessmentException.ProviderError()
+                };
+
+            usage.BilledAudioSeconds = (decimal)wav.Seconds;
+            using var document = await JsonDocument.ParseAsync(await response.Content.ReadAsStreamAsync(timeout.Token),
+                cancellationToken: timeout.Token);
+            var result = Parse(document.RootElement, referenceText);
+            usage.Succeed();
+            return result;
         }
         catch (OperationCanceledException exception) when (!cancellationToken.IsCancellationRequested)
         {
-            throw PronunciationAssessmentException.Timeout(exception);
+            var failure = PronunciationAssessmentException.Timeout(exception);
+            usage.Fail(failure.Code, false);
+            throw failure;
         }
-        catch (HttpRequestException exception)
+        catch (Exception exception) when (exception is HttpRequestException or IOException)
         {
+            usage.Fail("NETWORK_ERROR", false);
             throw PronunciationAssessmentException.ProviderError(exception);
         }
-
-        using (response)
+        catch (Exception exception) when (exception is JsonException or InvalidOperationException)
         {
-            if (response.StatusCode == HttpStatusCode.BadRequest)
-                return (response.StatusCode, null);
-            if (!response.IsSuccessStatusCode)
-                throw response.StatusCode is HttpStatusCode.Unauthorized or HttpStatusCode.Forbidden
-                    ? PronunciationAssessmentException.NotConfigured()
-                    : PronunciationAssessmentException.ProviderError();
-            try
-            {
-                return (response.StatusCode, await JsonDocument.ParseAsync(
-                    await response.Content.ReadAsStreamAsync(cancellationToken), cancellationToken: cancellationToken));
-            }
-            catch (JsonException exception)
-            {
-                throw PronunciationAssessmentException.ProviderError(exception);
-            }
+            usage.Fail("INVALID_RESPONSE", false);
+            throw PronunciationAssessmentException.ProviderError(exception);
+        }
+        catch (PronunciationAssessmentException exception)
+        {
+            usage.Fail(usage.BilledAudioSeconds.HasValue ? "INVALID_RESPONSE" : exception.Code, false);
+            throw;
+        }
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+        {
+            usage.Fail("CANCELLED", false);
+            throw;
+        }
+        finally
+        {
+            await usage.LogAsync(cancellationToken);
         }
     }
 
@@ -123,8 +141,9 @@ public sealed class AzurePronunciationAssessor(HttpClient httpClient, IOptions<P
             return PronunciationAssessmentDto.NoSpeech(referenceText);
         if (status != "Success")
             throw PronunciationAssessmentException.ProviderError();
-        if (!root.TryGetProperty("NBest", out var candidates) || candidates.ValueKind != JsonValueKind.Array ||
-            candidates.GetArrayLength() == 0)
+        if (!root.TryGetProperty("NBest", out var candidates) || candidates.ValueKind != JsonValueKind.Array)
+            throw PronunciationAssessmentException.ProviderError();
+        if (candidates.GetArrayLength() == 0)
             return PronunciationAssessmentDto.NoSpeech(referenceText);
 
         var best = candidates[0];

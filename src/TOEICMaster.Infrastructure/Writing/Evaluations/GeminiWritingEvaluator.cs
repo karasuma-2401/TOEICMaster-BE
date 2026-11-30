@@ -4,14 +4,18 @@ using System.Net.Http.Json;
 using System.Text.Json;
 using System.Text.RegularExpressions;
 using Microsoft.Extensions.Options;
+using TOEICMaster.Application.AiUsage;
 using TOEICMaster.Application.Writing.Admin;
 using TOEICMaster.Application.Writing.Attempts;
 using TOEICMaster.Application.Writing.Evaluations;
+using TOEICMaster.Domain.Entities;
+using TOEICMaster.Infrastructure.AiUsage;
 
 namespace TOEICMaster.Infrastructure.Writing.Evaluations;
 
 public sealed class GeminiWritingEvaluator(HttpClient httpClient, IOptions<GeminiOptions> options,
-    IWritingAdminRepository repository, IWritingImageStore imageStore)
+    IWritingAdminRepository repository, IWritingImageStore imageStore,
+    IAiUsageLogger? usageLogger = null, TimeProvider? timeProvider = null)
     : IWritingEvaluator
 {
     private const string SystemInstruction = """
@@ -76,8 +80,13 @@ public sealed class GeminiWritingEvaluator(HttpClient httpClient, IOptions<Gemin
         }
         var configuration = options.Value;
         if (!configuration.Enabled || string.IsNullOrWhiteSpace(configuration.ApiKey))
+        {
+            var unconfigured = CreateUsageCall(work);
+            unconfigured.Fail("NOT_CONFIGURED", false);
+            await unconfigured.LogAsync(cancellationToken);
             throw new WritingEvaluatorException("NOT_CONFIGURED",
                 "The AI evaluation service is not configured. Your submission is still saved.", false);
+        }
 
         using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
         timeout.CancelAfter(TimeSpan.FromSeconds(configuration.RequestTimeoutSeconds));
@@ -115,10 +124,44 @@ public sealed class GeminiWritingEvaluator(HttpClient httpClient, IOptions<Gemin
         };
         request.Headers.Add("x-goog-api-key", configuration.ApiKey);
 
+        cancellationToken.ThrowIfCancellationRequested();
+        if (timeout.IsCancellationRequested)
+            throw new WritingEvaluatorException("TIMEOUT", "AI evaluation is taking longer than expected. The system will retry.", true);
+        var usage = CreateUsageCall(work);
+        try
+        {
+            var result = await SendAsync(request, timeout.Token, cancellationToken, usage);
+            result = WritingEvaluationRubric.NormalizeAndValidate(result, work);
+            usage.Succeed();
+            return result;
+        }
+        catch (WritingEvaluatorException exception)
+        {
+            usage.Fail(exception.FailureCode, exception.IsTransient);
+            throw;
+        }
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+        {
+            usage.Fail("CANCELLED", true);
+            throw;
+        }
+        finally
+        {
+            await usage.LogAsync(cancellationToken);
+        }
+    }
+
+    private AiUsageCall CreateUsageCall(WritingEvaluationWork work) => new(usageLogger,
+        timeProvider ?? TimeProvider.System, AiProvider.Gemini, AiUsageFeature.WritingEvaluation, work.Model,
+        work.WritingAttemptId, work.UserId);
+
+    private async Task<WritingEvaluatorResult> SendAsync(HttpRequestMessage request, CancellationToken timeoutToken,
+        CancellationToken cancellationToken, AiUsageCall usage)
+    {
         HttpResponseMessage response;
         try
         {
-            response = await httpClient.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, timeout.Token);
+            response = await httpClient.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, timeoutToken);
         }
         catch (OperationCanceledException exception) when (!cancellationToken.IsCancellationRequested)
         {
@@ -137,9 +180,10 @@ public sealed class GeminiWritingEvaluator(HttpClient httpClient, IOptions<Gemin
                 throw ToProviderException(response);
             try
             {
-                using var payload = await response.Content.ReadFromJsonAsync<JsonDocument>(cancellationToken: timeout.Token);
+                using var payload = await response.Content.ReadFromJsonAsync<JsonDocument>(cancellationToken: timeoutToken);
                 if (payload is null)
                     throw InvalidResponse();
+                usage.Tokens = GeminiUsageMetadataParser.Parse(payload.RootElement);
                 var text = ReadCandidateText(payload.RootElement);
                 using var result = JsonDocument.Parse(text);
                 return ParseResult(result.RootElement);

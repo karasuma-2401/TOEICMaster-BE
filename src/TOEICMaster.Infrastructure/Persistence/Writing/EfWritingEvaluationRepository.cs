@@ -76,7 +76,7 @@ public sealed class EfWritingEvaluationRepository(ToeicDbContext context) : IWri
         var attempt = await context.WritingAttempts.AsNoTracking().SingleAsync(item => item.Id == candidate.WritingAttemptId,
             cancellationToken);
         return new WritingEvaluationWork(candidate.Id, candidate.Provider, candidate.Model, candidate.RubricVersion,
-            questions, attempt.Mode, attempt.IsPractice);
+            questions, attempt.Mode, attempt.IsPractice, attempt.Id, attempt.UserId);
     }
 
     public async Task SaveChangesAsync(CancellationToken cancellationToken)
