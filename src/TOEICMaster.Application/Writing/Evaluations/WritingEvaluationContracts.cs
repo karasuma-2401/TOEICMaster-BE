@@ -7,7 +7,7 @@ public sealed record WritingEvaluationAnswer(int Position, int Part, string Prom
 
 public sealed record WritingEvaluationWork(Guid EvaluationId, string Provider, string Model, string RubricVersion,
     IReadOnlyList<WritingEvaluationAnswer> Answers, WritingAttemptMode Mode = WritingAttemptMode.Full,
-    bool IsPractice = false);
+    bool IsPractice = false, Guid? WritingAttemptId = null, Guid? UserId = null);
 
 public sealed record WritingEvaluationFeedbackResult(int QuestionPosition, int CriterionScore, string Feedback,
     string SuggestedRevision);

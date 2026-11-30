@@ -6,6 +6,6 @@ namespace TOEICMaster.Tests.TestDoubles;
 public sealed class SilentPronunciationAssessor : IPronunciationAssessor
 {
     public Task<PronunciationAssessmentDto> AssessAsync(byte[] audio, string contentType, string referenceText,
-        string locale, CancellationToken cancellationToken) =>
+        string locale, CancellationToken cancellationToken, Guid? userId = null) =>
         Task.FromResult(PronunciationAssessmentDto.NoSpeech(referenceText));
 }

@@ -2,14 +2,18 @@ using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
 using Microsoft.Extensions.Options;
+using TOEICMaster.Application.AiUsage;
 using TOEICMaster.Application.Speaking;
 using TOEICMaster.Application.Speaking.Evaluations;
+using TOEICMaster.Domain.Entities;
+using TOEICMaster.Infrastructure.AiUsage;
 using TOEICMaster.Infrastructure.Writing.Evaluations;
 
 namespace TOEICMaster.Infrastructure.Speaking.Evaluations;
 
 /// <summary>Grades grammar, vocabulary and relevance of Azure Speech transcripts with the team's Gemini key.</summary>
-public sealed class GeminiSpeakingLanguageEvaluator(HttpClient httpClient, IOptions<GeminiOptions> options)
+public sealed class GeminiSpeakingLanguageEvaluator(HttpClient httpClient, IOptions<GeminiOptions> options,
+    IAiUsageLogger? usageLogger = null, TimeProvider? timeProvider = null)
     : ISpeakingLanguageEvaluator
 {
     private const string SystemInstruction = """
@@ -58,10 +62,18 @@ public sealed class GeminiSpeakingLanguageEvaluator(HttpClient httpClient, IOpti
     public async Task<SpeakingLanguageResult> EvaluateAsync(SpeakingLanguageWork work,
         CancellationToken cancellationToken)
     {
+        cancellationToken.ThrowIfCancellationRequested();
+        if (work.Items.Count == 0)
+            throw new SpeakingEvaluatorException("INVALID_REQUEST", "No spoken answers to evaluate.", false);
         var configuration = options.Value;
         if (!configuration.Enabled || string.IsNullOrWhiteSpace(configuration.ApiKey))
+        {
+            var unconfigured = CreateUsageCall(work);
+            unconfigured.Fail("NOT_CONFIGURED", false);
+            await unconfigured.LogAsync(cancellationToken);
             throw new SpeakingEvaluatorException("NOT_CONFIGURED",
                 "Speaking AI evaluation service is not configured. Your attempt is still saved.", false);
+        }
 
         using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
         timeout.CancelAfter(TimeSpan.FromSeconds(configuration.RequestTimeoutSeconds));
@@ -80,10 +92,42 @@ public sealed class GeminiSpeakingLanguageEvaluator(HttpClient httpClient, IOpti
             }
         });
 
+        cancellationToken.ThrowIfCancellationRequested();
+        var usage = CreateUsageCall(work);
+        try
+        {
+            var result = await SendAsync(request, timeout.Token, cancellationToken, usage);
+            SpeakingLanguageRubric.Validate(result, work);
+            usage.Succeed();
+            return result;
+        }
+        catch (SpeakingEvaluatorException exception)
+        {
+            usage.Fail(exception.FailureCode, exception.IsTransient);
+            throw;
+        }
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+        {
+            usage.Fail("CANCELLED", true);
+            throw;
+        }
+        finally
+        {
+            await usage.LogAsync(cancellationToken);
+        }
+    }
+
+    private AiUsageCall CreateUsageCall(SpeakingLanguageWork work) => new(usageLogger,
+        timeProvider ?? TimeProvider.System, AiProvider.Gemini, AiUsageFeature.SpeakingLanguage, work.Model,
+        work.AttemptId, work.UserId);
+
+    private async Task<SpeakingLanguageResult> SendAsync(HttpRequestMessage request, CancellationToken timeoutToken,
+        CancellationToken cancellationToken, AiUsageCall usage)
+    {
         HttpResponseMessage response;
         try
         {
-            response = await httpClient.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, timeout.Token);
+            response = await httpClient.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, timeoutToken);
         }
         catch (OperationCanceledException exception) when (!cancellationToken.IsCancellationRequested)
         {
@@ -103,11 +147,12 @@ public sealed class GeminiSpeakingLanguageEvaluator(HttpClient httpClient, IOpti
             try
             {
                 using var payload = await JsonDocument.ParseAsync(
-                    await response.Content.ReadAsStreamAsync(timeout.Token), cancellationToken: timeout.Token);
+                    await response.Content.ReadAsStreamAsync(timeoutToken), cancellationToken: timeoutToken);
+                usage.Tokens = GeminiUsageMetadataParser.Parse(payload.RootElement);
                 using var result = JsonDocument.Parse(CandidateText(payload.RootElement));
                 return Parse(result.RootElement);
             }
-            catch (JsonException exception)
+            catch (Exception exception) when (exception is JsonException or InvalidOperationException)
             {
                 throw InvalidResponse(exception);
             }

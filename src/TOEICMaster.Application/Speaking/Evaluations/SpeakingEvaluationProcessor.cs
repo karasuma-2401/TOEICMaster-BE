@@ -83,7 +83,7 @@ public sealed class SpeakingEvaluationProcessor(ISpeakingEvaluationRepository re
                 var audio = await mediaStore.DownloadAsync(SpeakingMediaKind.Recording, recording.ObjectKey,
                     cancellationToken);
                 var speech = await speechAssessor.AssessAsync(audio, recording.ContentType, work.SpeechLocale,
-                    cancellationToken);
+                    cancellationToken, new SpeakingSpeechUsageContext(work.AttemptId, work.UserId));
                 item = speech.Status == SpeakingRecognitionStatus.Recognized &&
                        !string.IsNullOrWhiteSpace(speech.Transcript)
                     ? SpeakingEvaluationItem.Recognized(evaluation.Id, question.Position, question.Part,
@@ -118,9 +118,9 @@ public sealed class SpeakingEvaluationProcessor(ISpeakingEvaluationRepository re
                         question.ContentJson, question.ReviewJson, item.Transcript, item.PronunciationScore,
                         item.FluencyScore, item.ProsodyScore, item.CompletenessScore, item.WordIssues(),
                         images.GetValueOrDefault(item.Position));
-                }).ToArray());
+                }).ToArray(), work.AttemptId, work.UserId);
             result = await languageEvaluator.EvaluateAsync(languageWork, cancellationToken);
-            Validate(result, recognized);
+            SpeakingLanguageRubric.Validate(result, languageWork);
         }
 
         var byPosition = result?.Items.ToDictionary(item => item.Position) ?? [];
@@ -183,20 +183,6 @@ public sealed class SpeakingEvaluationProcessor(ISpeakingEvaluationRepository re
             ? null
             : SpeakingEvaluationScoring.ReadingCompleteness(passage,
                 string.IsNullOrWhiteSpace(speech.LexicalTranscript) ? speech.Transcript : speech.LexicalTranscript);
-    }
-
-    private static void Validate(SpeakingLanguageResult result, IReadOnlyCollection<SpeakingEvaluationItem> recognized)
-    {
-        var expected = recognized.Select(item => item.Position).ToHashSet();
-        if (string.IsNullOrWhiteSpace(result.Summary) || result.Summary.Length > 2_000 ||
-            result.Strengths.Count > 5 || result.Improvements.Count > 5 ||
-            result.Strengths.Concat(result.Improvements).Any(text => string.IsNullOrWhiteSpace(text) || text.Length > 400) ||
-            result.Items.Count != expected.Count || !result.Items.Select(item => item.Position).ToHashSet().SetEquals(expected) ||
-            result.Items.Any(item => item.GrammarScore is < 0 or > 100 || item.VocabularyScore is < 0 or > 100 ||
-                                     item.RelevanceScore is < 0 or > 100 || string.IsNullOrWhiteSpace(item.Feedback) ||
-                                     item.Feedback.Length > 1_500 || item.SuggestedResponse.Length > 1_500))
-            throw new SpeakingEvaluatorException("INVALID_RESPONSE",
-                "The AI evaluation service returned an invalid response. The system will retry.", true);
     }
 
     private async Task RecordFailureAsync(Guid evaluationId, SpeakingEvaluatorException exception,

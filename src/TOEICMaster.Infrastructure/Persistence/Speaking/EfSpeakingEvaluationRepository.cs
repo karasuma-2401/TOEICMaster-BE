@@ -82,12 +82,15 @@ public sealed class EfSpeakingEvaluationRepository(ToeicDbContext context) : ISp
                                    ObjectKey = recording == null ? null : recording.ObjectKey,
                                    ContentType = recording == null ? null : recording.ContentType
                                }).ToListAsync(cancellationToken);
+        var ownerUserId = await context.SpeakingAttempts.AsNoTracking().Where(attempt => attempt.Id == candidate.AttemptId)
+            .Select(attempt => attempt.OwnerUserId).SingleAsync(cancellationToken);
         return new SpeakingEvaluationWork(candidate.Id, candidate.SpeechLocale, candidate.LanguageModel,
             candidate.RubricVersion, questions.Select(question => new SpeakingEvaluationQuestion(question.Position,
                 question.Part, question.QuestionIndex, question.ContentJson, question.ReviewJson,
                 question.ObjectKey is null
                     ? null
-                    : new SpeakingRecordingReference(question.ObjectKey, question.ContentType!))).ToArray());
+                    : new SpeakingRecordingReference(question.ObjectKey, question.ContentType!))).ToArray(),
+            candidate.AttemptId, ownerUserId);
     }
 
     public async Task SaveChangesAsync(CancellationToken cancellationToken)
