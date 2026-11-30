@@ -49,6 +49,61 @@ public sealed class OpenApiSnapshotFactory : WebApplicationFactory<Program>
 
 public sealed class OpenApiSnapshotTests
 {
+    [Fact]
+    public async Task Lr_exercise_media_operations_declare_their_response_schemas()
+    {
+        using var factory = new OpenApiSnapshotFactory();
+        using var client = factory.CreateClient();
+        using var document = JsonDocument.Parse(await client.GetStringAsync("/openapi/v1.json"));
+        var paths = document.RootElement.GetProperty("paths");
+        var upload = paths.GetProperty("/api/v1/admin/lr-exercise-bank/media/{kind}")
+            .GetProperty("post").GetProperty("responses");
+        Assert.Equal("#/components/schemas/LrExerciseMediaUploadDto", upload.GetProperty("200")
+            .GetProperty("content").GetProperty("application/json").GetProperty("schema")
+            .GetProperty("$ref").GetString());
+        Assert.Equal("#/components/schemas/ProblemDetails", upload.GetProperty("400")
+            .GetProperty("content").GetProperty("application/json").GetProperty("schema")
+            .GetProperty("$ref").GetString());
+
+        var update = paths.GetProperty("/api/v1/admin/lr-exercise-bank/parts/{part}/items/{id}")
+            .GetProperty("patch").GetProperty("responses");
+        foreach (var (status, schema) in new[]
+        {
+            ("400", "ValidationProblemDetails"),
+            ("404", "ProblemDetails"),
+            ("409", "ProblemDetails")
+        })
+            Assert.Equal($"#/components/schemas/{schema}", update.GetProperty(status)
+                .GetProperty("content").GetProperty("application/json").GetProperty("schema")
+                .GetProperty("$ref").GetString());
+    }
+
+    [Fact]
+    public async Task Knowledge_responses_and_admin_learner_context_schemas_are_distinct()
+    {
+        using var factory = new OpenApiSnapshotFactory();
+        using var client = factory.CreateClient();
+        using var document = JsonDocument.Parse(await client.GetStringAsync("/openapi/v1.json"));
+        var root = document.RootElement;
+        var media = root.GetProperty("paths").GetProperty("/api/v1/knowledge/media/{assetId}")
+            .GetProperty("get").GetProperty("responses").GetProperty("200");
+        Assert.DoesNotContain("FileContentResult", media.GetRawText());
+        var saved = root.GetProperty("paths").GetProperty("/api/v1/knowledge/saved/{articleId}");
+        foreach (var method in new[] { "put", "delete" })
+        {
+            var responses = saved.GetProperty(method).GetProperty("responses");
+            Assert.True(responses.TryGetProperty("204", out _));
+            Assert.False(responses.TryGetProperty("200", out _));
+        }
+        var schemas = root.GetProperty("components").GetProperty("schemas");
+        var admin = schemas.GetProperty("AdminExamContextBlockDto").GetProperty("properties");
+        var learner = schemas.GetProperty("ExamAttemptContextBlockDto").GetProperty("properties");
+        Assert.True(admin.TryGetProperty("imageRequired", out _));
+        Assert.False(learner.TryGetProperty("imageRequired", out _));
+        Assert.True(learner.TryGetProperty("id", out _));
+        Assert.False(admin.TryGetProperty("id", out _));
+    }
+
     private static readonly JsonSerializerOptions CanonicalJsonOptions = new()
     {
         WriteIndented = true,
@@ -161,5 +216,53 @@ public sealed class OpenApiSnapshotTests
         var examAttemptStatusValues = schemas.GetProperty("ExamAttemptStatus")
             .GetProperty("enum").EnumerateArray().Select(e => e.GetString()).ToArray();
         Assert.Equal(new[] { "InProgress", "Completed", "Abandoned" }, examAttemptStatusValues);
+
+        // File upload operations emit multipart/form-data with binary string schema, never exploded IFormFile metadata.
+        (string Path, string Method, string FileField)[] uploadOperations =
+        [
+            ("/api/v1/admin/exam-media/images", "post", "file"),
+            ("/api/v1/admin/exams/import", "post", "workbook"),
+            ("/api/v1/admin/knowledge/media/images", "post", "file"),
+            ("/api/v1/admin/lr-exercise-bank/parts/{part}/imports", "post", "file"),
+            ("/api/v1/admin/speaking/media/images", "post", "file"),
+            ("/api/v1/admin/writing/exercises/imports/validate", "post", "file"),
+            ("/api/v1/admin/writing/exercises/import", "post", "file"),
+            ("/api/v1/admin/writing/media/images", "post", "file"),
+            ("/api/v1/admin/writing/tests/imports/validate", "post", "file"),
+            ("/api/v1/admin/writing/tests/import", "post", "file"),
+            ("/api/v1/profile/avatar", "put", "file"),
+            ("/api/v1/users/me/avatar", "put", "file"),
+            ("/api/v1/pronunciation/assessments", "post", "file"),
+            ("/api/v1/speaking/attempts/{attemptId}/recordings/{position}", "put", "file")
+        ];
+        foreach (var (path, method, fileField) in uploadOperations)
+        {
+            var operation = paths.GetProperty(path).GetProperty(method);
+            var content = operation.GetProperty("requestBody").GetProperty("content");
+            Assert.False(content.TryGetProperty("application/x-www-form-urlencoded", out _),
+                $"{method.ToUpperInvariant()} {path} should not emit application/x-www-form-urlencoded.");
+            var schema = content.GetProperty("multipart/form-data").GetProperty("schema");
+            var field = schema.GetProperty("properties").GetProperty(fileField);
+            Assert.Equal("string", field.GetProperty("type").GetString());
+            Assert.Equal("binary", field.GetProperty("format").GetString());
+        }
+
+        // Rate-limited endpoints declare 429 ProblemDetails responses.
+        (string Path, string Method)[] rateLimitedOperations =
+        [
+            ("/api/v1/profile/password", "put"),
+            ("/api/v1/profile/password", "post"),
+            ("/api/v1/users/me/password", "put"),
+            ("/api/v1/users/me/password", "post"),
+            ("/api/v1/speaking/attempts/{attemptId}/evaluation-consent", "post"),
+            ("/api/v1/speaking/attempts/{attemptId}/recordings/{position}", "put"),
+            ("/api/v1/pronunciation/assessments", "post")
+        ];
+        foreach (var (path, method) in rateLimitedOperations)
+        {
+            var responses = paths.GetProperty(path).GetProperty(method).GetProperty("responses");
+            Assert.True(responses.TryGetProperty("429", out _),
+                $"{method.ToUpperInvariant()} {path} must declare a 429 response in OpenAPI.");
+        }
     }
 }
