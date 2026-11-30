@@ -114,7 +114,7 @@ public sealed class FakeSpeechAssessor : ISpeakingSpeechAssessor
         pronunciation, pronunciation, pronunciation, pronunciation, [new SpeakingWordIssue("table", 41)]);
 
     public Task<SpeakingSpeechResult> AssessAsync(byte[] audio, string contentType, string locale,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken, SpeakingSpeechUsageContext? usageContext = null)
     {
         Calls++;
         return Failure is not null ? Task.FromException<SpeakingSpeechResult>(Failure) : Task.FromResult(Result(audio));

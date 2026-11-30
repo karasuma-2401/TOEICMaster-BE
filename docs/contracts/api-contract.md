@@ -243,6 +243,46 @@ Response `200 OK`:
 - SMTP attempts delivery at most three times for explicit temporary SMTP failures (4xx) and connection failures before submission, with 250 ms then 500 ms backoff. Permanent failures and cancellation are not retried. A lost connection during submission has an uncertain delivery outcome and is not retried automatically; a failed QUIT after acceptance does not cause resubmission. Final delivery failures retain the existing cooldown cleanup.
 - Errors: `404 Not Found`, `409 Conflict` (`code: "PASSWORD_RESET_UNSUPPORTED_PROVIDER"` for Google-only accounts; `code: "USER_INACTIVE_OR_UNVERIFIED"` for locked or unverified accounts), `429 Too Many Requests` (`code: "PASSWORD_RESET_COOLDOWN"`).
 
+## Admin AI Cost Monitoring
+
+All three endpoints require an authenticated `Admin` or `Operator` via the `AiCostMonitoring` policy.
+Responses return `401 Unauthorized` without authentication, `403 Forbidden` without the required role, or `400 Bad Request` with `ValidationProblemDetails` for invalid query values or ranges.
+
+| Endpoint | `200 OK` response |
+| --- | --- |
+| `GET /api/v1/admin/ai-costs/summary` | `AdminAiCostSummaryDto` |
+| `GET /api/v1/admin/ai-costs/trends/daily` | `AdminAiCostDailyTrendDto` |
+| `GET /api/v1/admin/ai-costs/logs` | `AdminAiUsageLogPageDto` |
+
+### Query parameters
+
+| Parameter | Scope | Meaning |
+| --- | --- | --- |
+| `fromUtc`, `toUtc` | All | Optional ISO 8601 timestamps; both bounds inclusive and normalized to UTC. Defaults: `toUtc` is the current instant and `fromUtc` is 30 days before `toUtc`. A reversed range or one longer than 366 days is invalid. |
+| `provider` | All | Optional: `Gemini` or `AzureSpeech`. |
+| `feature` | All | Optional: `WritingEvaluation`, `SpeakingSpeech`, `SpeakingLanguage`, or `Pronunciation`. |
+| `status` | Logs | Optional: `Succeeded`, `Retried`, or `Failed`. |
+| `model` | Logs | Optional literal, case-insensitive substring of the model name (up to 128 characters). |
+| `userId`, `attemptId` | Logs | Optional exact UUID filters. |
+| `page`, `pageSize` | Logs | Defaults: `1` and `20`. `page` must be positive and `pageSize` must be between `1` and `100`. |
+
+### Response shapes
+
+- `AdminAiCostSummaryDto`: `fromUtc`, `toUtc`, `totalEstimatedCostUsd`, `geminiCostUsd`, `azureSpeechCostUsd`, `geminiInputTokens`, `geminiOutputTokens`, `geminiTotalTokens`, `azureAudioSeconds`, `azureAudioMinutes`, `totalCalls`, `succeededCalls`, `retriedCalls`, `failedCalls`, `failureRetryRate`, `averageLatencyMs`, and `featureBreakdown`.
+- Each `featureBreakdown` entry contains `feature`, `provider`, `totalCalls`, `succeededCalls`, `retriedCalls`, `failedCalls`, `inputTokens`, `outputTokens`, `totalTokens`, `audioSeconds`, and `estimatedCostUsd`.
+- `AdminAiCostDailyTrendDto`: `fromUtc`, `toUtc`, and `points` in ascending UTC date order, including dates with no usage.
+- Each daily point contains `date` (`yyyy-MM-dd`), `totalEstimatedCostUsd`, `geminiCostUsd`, `azureSpeechCostUsd`, `geminiTotalTokens`, `azureAudioMinutes`, `totalCalls`, and `failedOrRetriedCalls`.
+- `AdminAiUsageLogPageDto`: `items`, `page`, `pageSize`, `totalItems`, and `totalPages` (`0` when no rows match).
+- Each log item contains `id`, `provider`, `feature`, `model`, `inputTokens`, `outputTokens`, `totalTokens`, `audioDurationSeconds`, `estimatedCostUsd`, `status`, `failureCode`, `latencyMs`, `attemptId`, `userId`, `userEmail`, and `createdAtUtc`.
+
+`failureRetryRate` is `(failedCalls + retriedCalls) / totalCalls`, expressed as a fraction from `0` to `1`.
+The rate and average latency are zero when no calls match.
+Logs are ordered by `createdAtUtc` descending with a stable `id` tie-breaker.
+Token counts, billed audio duration, failure code, attempt ID, user ID, and user email can be null; deleting an account preserves logs and clears the user ID and email association.
+Gemini output counts include reported thinking tokens, while total counts come directly from the provider.
+Azure `HTTP_400_FALLBACK` rows are non-billable and contribute no audio duration or cost; subsequent billable calls each contribute their billed duration, including successful silence responses.
+USD amounts are estimates based on configured `AiPricing` rates at the time of recording, not invoice totals.
+
 ## Public Knowledge Library
 
 Guests may browse Published articles and their public images. The browser uses `/api/knowledge/...`; the BFF forwards to `/api/v1/knowledge/...`.
