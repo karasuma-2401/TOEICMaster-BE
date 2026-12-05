@@ -1,0 +1,397 @@
+{
+  "description": "Speaking practice bank (speaking_exercises). Each item matches the body of POST /api/v1/admin/speaking/exercises; Part 2 uses imageFile, which the seed script uploads and replaces with imageAssetId.",
+  "exercises": [
+    {
+      "part": 1,
+      "code": "SPK-PB-P1-01",
+      "topic": "Giới thiệu phòng trưng bày nghệ thuật",
+      "difficulty": "EASY",
+      "status": "PUBLISHED",
+      "passage": "Welcome to the Northgate Art Gallery. Our main exhibition this month features landscape paintings, portraits, and sculptures by local artists. Audio guides are available at the information desk for a small fee. Please do not touch the artwork, and remember that photography is not allowed in the east wing. The gallery shop on the first floor sells postcards, books, and prints. We hope you enjoy your visit.",
+      "rubricNotes": "Liệt kê hai lần (landscape paintings, portraits, and sculptures / postcards, books, and prints) với ngữ điệu lên-lên-xuống. Phát âm rõ: gallery, exhibition, sculptures, photography. Ngắt nghỉ trước 'and remember that'.",
+      "modelAnswer": "Đọc chậm, rõ, giọng chào đón. Ngắt sau 'Northgate Art Gallery', sau mỗi mục trong hai danh sách. Nhấn vào 'main exhibition', 'local artists', 'not allowed', 'east wing'."
+    },
+    {
+      "part": 1,
+      "code": "SPK-PB-P1-02",
+      "topic": "Tổng đài chăm sóc khách hàng",
+      "difficulty": "EASY",
+      "status": "PUBLISHED",
+      "passage": "You have reached the customer service line for Clearwave Internet. If you are calling about a bill or a payment, please press one. For technical support, press two. To change or cancel your service plan, press three. Our office hours are from eight a.m. to eight p.m., Monday through Saturday. You can also find answers to many common questions on our website, any time of the day or night.",
+      "rubricNotes": "Đọc số rõ ràng: one, two, three, eight a.m., eight p.m. Ngắt nghỉ trước mỗi 'please press'. Ngữ điệu xuống ở cuối mỗi câu chỉ dẫn. Phát âm 'technical support', 'Monday through Saturday'.",
+      "modelAnswer": "Đọc giọng tổng đài tự động: đều, rõ, không vội. Ngắt hơi sau mỗi mệnh đề điều kiện (If you are calling about..., For technical support,...). Nhấn vào các con số và 'Monday through Saturday'."
+    },
+    {
+      "part": 1,
+      "code": "SPK-PB-P1-03",
+      "topic": "Quảng cáo lớp học nấu ăn",
+      "difficulty": "MEDIUM",
+      "status": "PUBLISHED",
+      "passage": "Have you always wanted to cook like a professional chef? At the Golden Spoon Cooking School, our experienced instructors will teach you how to prepare delicious soups, fresh salads, and traditional desserts. Classes are small, so every student receives personal attention. Morning, evening, and weekend sessions are available to fit your busy lifestyle. Register online this week and receive a free set of kitchen knives.",
+      "rubricNotes": "Câu hỏi Yes/No mở đầu: lên giọng cuối câu. Hai danh sách ba mục (soups, salads, desserts / morning, evening, weekend). Phát âm âm cuối: instructors, soups, salads, desserts, sessions. Nhấn 'free set of kitchen knives'.",
+      "modelAnswer": "Giọng quảng cáo hào hứng. Lên giọng ở câu hỏi đầu, ngắt sau 'Golden Spoon Cooking School', ngắt giữa các mục liệt kê, và trước 'so every student'. Nhấn vào 'professional chef', 'personal attention', 'free'."
+    },
+    {
+      "part": 1,
+      "code": "SPK-PB-P1-04",
+      "topic": "Phát biểu trao giải nhân viên",
+      "difficulty": "MEDIUM",
+      "status": "PUBLISHED",
+      "passage": "Good evening, everyone, and thank you for coming to our annual awards dinner. Tonight, we are proud to recognize the employees who made this year such a success. Our first award goes to Ms. Rachel Kim from the accounting department. Over the past twelve months, Rachel introduced a new system that reduced paperwork, saved time, and lowered costs for the entire company. Please join me in giving her a warm round of applause.",
+      "rubricNotes": "Phát âm tên riêng 'Rachel Kim' và từ dài: annual, recognize, accounting, department, applause. Liệt kê 'reduced paperwork, saved time, and lowered costs' đúng ngữ điệu. Âm đuôi -ed: introduced, reduced, saved, lowered.",
+      "modelAnswer": "Đọc giọng phát biểu trang trọng nhưng ấm áp. Ngắt sau 'Good evening, everyone', sau 'Tonight', sau 'Over the past twelve months'. Nhấn vào 'proud to recognize', 'first award', 'warm round of applause'."
+    },
+    {
+      "part": 1,
+      "code": "SPK-PB-P1-05",
+      "topic": "Thông báo hoãn chuyến bay",
+      "difficulty": "HARD",
+      "status": "PUBLISHED",
+      "passage": "Attention, passengers on Skyline Airways Flight 482 to Vancouver. Due to severe weather conditions at our destination, this flight has been delayed by approximately two hours. The new departure time is eleven forty-five p.m. from Gate twenty-three. Passengers with connecting flights should speak to an agent at the transfer desk, located across from the duty-free shop. Meal vouchers are now being distributed at the gate. We apologize for any inconvenience.",
+      "rubricNotes": "Nhiều con số khó: Flight 482 (four eighty-two), eleven forty-five, Gate twenty-three. Từ khó: severe, approximately, vouchers, distributed, inconvenience. Câu dài cần ngắt hơi đúng chỗ (sau 'Vancouver', 'destination', 'transfer desk').",
+      "modelAnswer": "Đọc như thông báo sân bay: chậm, rõ, đặc biệt ở các con số. Ngắt sau 'Attention', sau 'Flight 482 to Vancouver', sau 'Due to severe weather conditions at our destination'. Nhấn vào 'delayed', 'approximately two hours', 'eleven forty-five p.m.', 'Gate twenty-three'."
+    },
+    {
+      "part": 2,
+      "code": "SPK-PB-P2-01",
+      "topic": "Nông dân thu hoạch trên cánh đồng",
+      "difficulty": "EASY",
+      "status": "PUBLISHED",
+      "imageFile": "images/SPK-PB-P2-01.jpg",
+      "imageAlt": "Six farm workers in caps and work clothes bend over in a wide, dry field, picking young plants by hand. A line of trees and a yellow fence stretch across the background under a hazy sky.",
+      "rubricNotes": "Bối cảnh: cánh đồng ngoài trời. Số người và hành động chung (bending over, picking). Mô tả một người nổi bật (red T-shirt, in the foreground). Nền: hàng cây, hàng rào. Suy đoán: thời tiết nóng, công việc vất vả.",
+      "modelAnswer": "This picture shows some farm workers in a large field. I can see six people, and all of them are bending over to pick plants from the ground. In the foreground, a young man in a red T-shirt and jeans is holding a small bunch of green plants in his hand. The other workers are wearing caps or hoods to protect themselves from the sun. The field is quite dry and flat, and in the background there is a long row of trees and a yellow fence. It seems to be a hot day, and the work looks tiring, but the workers are moving quickly across the field."
+    },
+    {
+      "part": 2,
+      "code": "SPK-PB-P2-02",
+      "topic": "Quầy thanh toán siêu thị",
+      "difficulty": "MEDIUM",
+      "status": "PUBLISHED",
+      "imageFile": "images/SPK-PB-P2-02.jpg",
+      "imageAlt": "At a supermarket checkout, a cashier in a blue uniform scans items while groceries such as a toothpaste box, a fabric softener bottle and cans sit on the conveyor belt. Candy and gum racks are on the left; another cashier works behind.",
+      "rubricNotes": "Mô tả nhân viên thu ngân (uniform, scanning items). Hàng hóa trên băng chuyền (conveyor belt): toothpaste, bottle, cans. Kệ kẹo bên trái, khách hàng bên phải. Từ vựng: checkout counter, cashier, groceries, register.",
+      "modelAnswer": "This picture was taken at the checkout counter of a supermarket. In the middle, a cashier in a blue uniform is scanning a customer's items. On the conveyor belt in front of her, there are several products, such as a box of toothpaste, a bottle of fabric softener and some cans. On the left side, there are racks full of candy and chewing gum, which customers often buy at the last minute. Behind the first cashier, another woman in a pink sweater is working at the next register. On the right, I can see part of a customer who is waiting to pay. The store looks busy, so I think it is a weekend or the evening rush."
+    },
+    {
+      "part": 2,
+      "code": "SPK-PB-P2-03",
+      "topic": "Trẻ em đạp xe trong công viên",
+      "difficulty": "EASY",
+      "status": "PUBLISHED",
+      "imageFile": "images/SPK-PB-P2-03.jpg",
+      "imageAlt": "Three girls ride bicycles side by side on a paved path in a park, one with a white basket on her handlebars. A man in a red shirt rides behind them; tall dark green trees and grass line the path.",
+      "rubricNotes": "Số người, độ tuổi, hành động (riding bicycles). Chi tiết trang phục và xe (basket, red shirt, striped top). Bối cảnh: đường trong công viên, hàng cây. Kết luận cảm xúc (vui vẻ, thư giãn cuối tuần).",
+      "modelAnswer": "In this picture, a family is riding bicycles on a path in a park. In the foreground, there are three girls riding side by side. The girl on the left is wearing a checked shirt and smiling, the girl in the middle has a red striped top, and the youngest girl on the right has a white basket on the front of her bike. Behind them, a man in a red shirt, probably their father, is riding more slowly. On both sides of the path, there is green grass, and in the background there are tall dark trees. It looks like a cool, sunny day, and everyone seems to be enjoying the ride together."
+    },
+    {
+      "part": 2,
+      "code": "SPK-PB-P2-04",
+      "topic": "Quầy bán đồ ăn đường phố",
+      "difficulty": "MEDIUM",
+      "status": "PUBLISHED",
+      "imageFile": "images/SPK-PB-P2-04.jpg",
+      "imageAlt": "At a street food cart, a man in a blue T-shirt holds a large metal pot and a few banknotes while a woman in a colorful patterned top cooks behind the counter. Fried snacks are displayed on trays; plastic stools are stacked in the background.",
+      "rubricNotes": "Hai nhân vật và tương tác (người mua - người bán hoặc hai người cùng bán). Hành động: holding a pot, cooking, serving. Đồ vật: metal pot, trays of fried snacks, colander, plastic stools. Có thể suy đoán hợp lý.",
+      "modelAnswer": "This picture shows a street food stall on a busy sidewalk. On the left, a man in a blue T-shirt is holding a large metal pot in one hand and some money in the other hand. It looks like he is buying food to take home, or maybe he is helping the vendor. Behind the cart, a woman wearing a colorful patterned top is preparing food. On the counter in front of her, there are trays of fried snacks and a metal colander. In the background, I can see some plastic stools stacked against a red wall and a sign on the glass door. The stall looks simple, but it seems popular with local people."
+    },
+    {
+      "part": 2,
+      "code": "SPK-PB-P2-05",
+      "topic": "Người chờ xe buýt",
+      "difficulty": "MEDIUM",
+      "status": "PUBLISHED",
+      "imageFile": "images/SPK-PB-P2-05.jpg",
+      "imageAlt": "About a dozen people in winter coats stand on a sidewalk next to a glass bus shelter in front of a gray brick building. Piles of snow line the road, a yellow pedestrian crossing sign is on the left and bare trees rise behind.",
+      "rubricNotes": "Bối cảnh: trạm xe buýt mùa đông (snow, winter coats). Hành động: standing, waiting, talking, looking at a phone. Vật thể: bus shelter, pedestrian sign, building. Suy đoán: sinh viên chờ xe đến trường.",
+      "modelAnswer": "This picture shows a group of people waiting at a bus stop on a cold winter day. There are about twelve people standing on the sidewalk next to a glass bus shelter. Most of them are wearing heavy coats, and a few are carrying backpacks, so they might be students. Some people are talking to each other, and one man on the left is looking at his phone. On the left side, there is a yellow sign for a pedestrian crossing. Behind the bus stop, there is a large gray building, and there are piles of snow along the road. The trees have no leaves, so it is clearly winter, and everyone seems to be waiting patiently for the bus."
+    },
+    {
+      "part": 2,
+      "code": "SPK-PB-P2-06",
+      "topic": "Hội thảo trong phòng họp",
+      "difficulty": "HARD",
+      "status": "PUBLISHED",
+      "imageFile": "images/SPK-PB-P2-06.jpg",
+      "imageAlt": "Around twenty people sit at long tables covered with black cloths arranged in a U shape in a hotel conference room. Water bottles, laptops and papers are on the tables, curtains cover the walls and a projector hangs from the ceiling.",
+      "rubricNotes": "Mô tả bố cục phòng (U-shape, long tables, black tablecloths). Người: số lượng ước chừng, hoạt động (listening, taking notes, using laptops). Đồ vật: projector, water bottles, curtains. Từ vựng hội nghị: conference room, attendees, session.",
+      "modelAnswer": "This picture was taken in a conference room, probably at a hotel. There are about twenty people sitting at long tables that are arranged in a U shape. The tables are covered with black cloths, and there are bottles of water, laptops and papers on them. Most of the attendees are looking toward the front of the room, so they are probably listening to a speaker, while a man in the front right corner is looking down at his laptop. A projector is hanging from the ceiling, and the walls are covered with long gray curtains. The room is large and quite formal, so I think this is a business meeting or a training workshop."
+    },
+    {
+      "part": 3,
+      "code": "SPK-PB-P3-01",
+      "topic": "Thói quen du lịch",
+      "difficulty": "EASY",
+      "status": "PUBLISHED",
+      "context": "Imagine that a travel magazine is writing an article about vacations. You have agreed to participate in a telephone interview about traveling.",
+      "questions": [
+        "How often do you take a vacation, and how long is it usually?",
+        "Do you prefer to travel by plane or by car? Why?",
+        "Would you rather plan every detail of a trip in advance or decide things when you arrive? Why?"
+      ],
+      "rubricNotes": "Câu 1: tần suất + độ dài. Câu 2: chọn một phương tiện + lý do ngắn. Câu 3: nêu lựa chọn, 2 lý do hoặc 1 lý do + ví dụ chuyến đi cụ thể.",
+      "modelAnswer": "1) I usually take a vacation once or twice a year, and each trip lasts about four or five days. 2) I prefer to travel by car, because I can stop anywhere I like and enjoy the views along the way. 3) I would rather plan most details in advance. When I book hotels and transportation early, I can get cheaper prices and I don't need to worry when I arrive. For example, on my last trip to Da Nang, I booked everything a month before, and the whole trip went very smoothly."
+    },
+    {
+      "part": 3,
+      "code": "SPK-PB-P3-02",
+      "topic": "Thói quen tập thể dục",
+      "difficulty": "MEDIUM",
+      "status": "PUBLISHED",
+      "context": "Imagine that a health organization is doing research in your area. You have agreed to participate in a telephone interview about exercise.",
+      "questions": [
+        "What kind of exercise do you do, and how often do you do it?",
+        "Do you prefer to exercise alone or with other people? Why?",
+        "What would encourage more people in your community to exercise regularly?"
+      ],
+      "rubricNotes": "Câu 1: môn thể thao + tần suất. Câu 2: lựa chọn + lý do. Câu 3: đề xuất cụ thể (công viên, lớp miễn phí, sự kiện chạy bộ...) và giải thích tác dụng.",
+      "modelAnswer": "1) I usually go swimming, about three times a week after work. 2) I prefer to exercise with other people, because my friends keep me motivated and it is more fun. 3) I think free group classes in public parks would encourage more people to exercise. Many people say gyms are too expensive, so free classes would remove that problem. Also, when people exercise in a group, they make friends and feel responsible for coming back every week. Local companies could even sponsor these classes."
+    },
+    {
+      "part": 3,
+      "code": "SPK-PB-P3-03",
+      "topic": "Ăn uống bên ngoài",
+      "difficulty": "MEDIUM",
+      "status": "PUBLISHED",
+      "context": "Imagine that a restaurant association is conducting a survey in your city. You have agreed to participate in a telephone interview about eating out.",
+      "questions": [
+        "How often do you eat at a restaurant, and who do you usually eat with?",
+        "What is the most important thing for you when choosing a restaurant?",
+        "Some restaurants now use tablets instead of servers to take orders. Do you think this is a good idea? Why or why not?"
+      ],
+      "rubricNotes": "Câu 1: tần suất + người đi cùng. Câu 2: một tiêu chí rõ (giá, vị trí, chất lượng món, đánh giá online) + lý do. Câu 3: nêu quan điểm, lợi/hại của máy tính bảng thay nhân viên phục vụ.",
+      "modelAnswer": "1) I eat at a restaurant about once a week, usually with my coworkers on Friday evenings. 2) The most important thing for me is the quality of the food, because I don't mind paying more for a delicious meal. 3) I think it is a good idea in some ways. Ordering on a tablet is fast, and customers can see pictures of every dish, so there are fewer mistakes. However, restaurants should still have friendly staff, because older customers may find tablets difficult to use and some people enjoy talking to servers."
+    },
+    {
+      "part": 3,
+      "code": "SPK-PB-P3-04",
+      "topic": "Xem phim và giải trí",
+      "difficulty": "HARD",
+      "status": "PUBLISHED",
+      "context": "Imagine that a film studio is doing research about entertainment. You have agreed to participate in a telephone interview about watching movies.",
+      "questions": [
+        "When was the last time you went to a movie theater, and what did you see?",
+        "Do you usually choose a movie by reading reviews or by watching the trailer? Why?",
+        "Do you think movie theaters will still be popular ten years from now? Why or why not?"
+      ],
+      "rubricNotes": "Câu 1: dùng thì quá khứ đơn, tên/thể loại phim. Câu 2: một lựa chọn + lý do. Câu 3: dự đoán tương lai (will), 2 lý do (trải nghiệm màn hình lớn, dịch vụ streaming...).",
+      "modelAnswer": "1) The last time I went to a movie theater was about two weeks ago. I saw an animated movie with my nephew. 2) I usually watch the trailer, because it shows me the style and the story of the movie in just two minutes. 3) I think movie theaters will still be popular ten years from now, but maybe less than today. Streaming services are cheap and convenient, so many people watch films at home. However, nothing can replace the big screen and the powerful sound in a theater, especially for action movies. Going to the movies is also a social activity that people enjoy with friends."
+    },
+    {
+      "part": 4,
+      "code": "SPK-PB-P4-01",
+      "topic": "Lịch trình tour tham quan thành phố",
+      "difficulty": "EASY",
+      "status": "PUBLISHED",
+      "documentTitle": "Heritage City Day Tour · Saturday, October 17 · Price: $45 per person",
+      "documentRows": [
+        {
+          "label": "8:00 a.m.",
+          "value": "Pick-up at hotel lobby"
+        },
+        {
+          "label": "8:45 a.m.",
+          "value": "Visit the City History Museum (guided tour)"
+        },
+        {
+          "label": "10:30 a.m.",
+          "value": "Boat ride on the Pearl River"
+        },
+        {
+          "label": "12:00 p.m.",
+          "value": "Lunch at Lotus Garden Restaurant (included)"
+        },
+        {
+          "label": "1:30 p.m.",
+          "value": "Old Quarter walking tour and shopping"
+        },
+        {
+          "label": "3:30 p.m.",
+          "value": "Tea tasting at Green Hill Tea House"
+        },
+        {
+          "label": "4:30 p.m.",
+          "value": "Return to hotel"
+        }
+      ],
+      "callerIntro": "Hi, I booked a spot on your city tour this Saturday, but I lost the information sheet. Could you answer a few questions for me?",
+      "questions": [
+        "What time will I be picked up, and where should I wait?",
+        "I heard that I need to bring money for lunch. Is that true?",
+        "Could you tell me about the activities planned for the afternoon?"
+      ],
+      "rubricNotes": "Câu 1: 8 giờ sáng tại sảnh khách sạn. Câu 2: đính chính — bữa trưa đã bao gồm trong giá. Câu 3: liệt kê các hoạt động sau 12 giờ theo thứ tự thời gian (1:30, 3:30, 4:30).",
+      "modelAnswer": "1) You will be picked up at 8 a.m., so please wait in your hotel lobby. 2) Actually, you don't need to bring money for lunch. Lunch at the Lotus Garden Restaurant is included in the tour price. 3) Sure. After lunch, at 1:30 p.m., there is a walking tour of the Old Quarter, and you will have some time for shopping. Then, at 3:30, you will enjoy a tea tasting at the Green Hill Tea House. Finally, you will return to your hotel at 4:30 p.m."
+    },
+    {
+      "part": 4,
+      "code": "SPK-PB-P4-02",
+      "topic": "Chương trình định hướng nhân viên mới",
+      "difficulty": "MEDIUM",
+      "status": "PUBLISHED",
+      "documentTitle": "New Employee Orientation · Westbrook Insurance · Monday, August 3 · Training Room 2",
+      "documentRows": [
+        {
+          "label": "9:00 - 9:30",
+          "value": "Welcome speech: CEO Thomas Hill"
+        },
+        {
+          "label": "9:30 - 10:30",
+          "value": "Company history and values (HR team)"
+        },
+        {
+          "label": "10:45 - 12:00",
+          "value": "Computer system training (IT department)"
+        },
+        {
+          "label": "12:00 - 1:00",
+          "value": "Lunch with team managers (Cafeteria, 5th floor)"
+        },
+        {
+          "label": "1:00 - 2:30",
+          "value": "Health and safety rules"
+        },
+        {
+          "label": "2:45 - 4:00",
+          "value": "Office tour and ID card photos"
+        },
+        {
+          "label": "Please bring",
+          "value": "Passport or ID, bank account details, signed contract"
+        }
+      ],
+      "callerIntro": "Hello, I'm starting my new job at Westbrook Insurance next Monday. I'd like to check some details about the orientation day.",
+      "questions": [
+        "Where is the orientation being held, and what time does it start?",
+        "I was told that the computer training is in the afternoon. Is that correct?",
+        "What documents do I need to bring with me on Monday?"
+      ],
+      "rubricNotes": "Câu 1: Training Room 2, bắt đầu 9:00. Câu 2: đính chính — đào tạo máy tính 10:45 đến 12:00 buổi sáng. Câu 3: nêu đủ 3 loại giấy tờ, có thể thêm mục đích.",
+      "modelAnswer": "1) The orientation will be held in Training Room 2, and it starts at 9 a.m. with a welcome speech from our CEO, Thomas Hill. 2) Actually, the computer system training is in the morning, from 10:45 to 12:00, and it is given by the IT department. 3) You need to bring three things on Monday. First, please bring your passport or another form of ID. Second, bring your bank account details so we can pay your salary. And finally, please don't forget your signed employment contract."
+    },
+    {
+      "part": 4,
+      "code": "SPK-PB-P4-03",
+      "topic": "Lịch sự kiện thư viện thành phố",
+      "difficulty": "MEDIUM",
+      "status": "PUBLISHED",
+      "documentTitle": "Maple Valley Public Library · November Events (all events free)",
+      "documentRows": [
+        {
+          "label": "Nov 4 (Wed) · 4:00 p.m.",
+          "value": "Story Time for Children (ages 4-7) · Kids' Corner"
+        },
+        {
+          "label": "Nov 7 (Sat) · 10:00 a.m.",
+          "value": "Book Club: 'The Silent River' · Meeting Room A"
+        },
+        {
+          "label": "Nov 12 (Thu) · 6:30 p.m.",
+          "value": "Author Talk: travel writer Emma Lopez · Main Hall"
+        },
+        {
+          "label": "Nov 18 (Wed) · 5:00 p.m.",
+          "value": "Resume Writing Workshop · Computer Lab (registration required)"
+        },
+        {
+          "label": "Nov 28 (Sat) · 9:00 a.m.",
+          "value": "Used Book Sale · Front Lobby"
+        }
+      ],
+      "callerIntro": "Hi, I'm a member of the library, and I'm interested in some of your events next month. Could you help me with a few questions?",
+      "questions": [
+        "What is the date of the author talk, and who is the speaker?",
+        "I'd like to join the resume writing workshop. I can just show up on the day, right?",
+        "What events are scheduled on Saturdays?"
+      ],
+      "rubricNotes": "Câu 1: 12/11 lúc 6:30 tối, tác giả Emma Lopez. Câu 2: đính chính — cần đăng ký trước. Câu 3: nêu 2 sự kiện thứ Bảy (Book Club 7/11, Used Book Sale 28/11) với giờ và địa điểm.",
+      "modelAnswer": "1) The author talk is on Thursday, November 12th, at 6:30 p.m. The speaker is travel writer Emma Lopez, and it will be in the Main Hall. 2) Unfortunately, no. You need to register in advance for the resume writing workshop. It is on November 18th at 5 p.m. in the Computer Lab. 3) There are two events on Saturdays. On November 7th at 10 a.m., the book club will discuss 'The Silent River' in Meeting Room A. Then, on November 28th at 9 a.m., there will be a used book sale in the front lobby. All of our events are free."
+    },
+    {
+      "part": 4,
+      "code": "SPK-PB-P4-04",
+      "topic": "Xác nhận đơn hàng văn phòng phẩm",
+      "difficulty": "HARD",
+      "status": "PUBLISHED",
+      "documentTitle": "Order Confirmation #A-5521 · OfficePro Supplies · Customer: Sunrise Dental Clinic",
+      "documentRows": [
+        {
+          "label": "Order date",
+          "value": "September 21"
+        },
+        {
+          "label": "Printer paper (A4)",
+          "value": "20 boxes · $180"
+        },
+        {
+          "label": "Black ink cartridges",
+          "value": "10 units · $250"
+        },
+        {
+          "label": "Office chairs",
+          "value": "4 units · $480 (delivered separately on Sept 30)"
+        },
+        {
+          "label": "Desk organizers",
+          "value": "6 units · $90"
+        },
+        {
+          "label": "Delivery",
+          "value": "Sept 24, 1:00 - 5:00 p.m. · Free (orders over $500)"
+        },
+        {
+          "label": "Total",
+          "value": "$1,000 · Paid by credit card"
+        }
+      ],
+      "callerIntro": "Hi, this is Paul from Sunrise Dental Clinic. I placed an order with your company recently, and I'd like to confirm some information.",
+      "questions": [
+        "When will my order be delivered, and do I have to pay for delivery?",
+        "I think all of the items will arrive together. Is that right?",
+        "Could you tell me what I ordered and how much each item cost?"
+      ],
+      "rubricNotes": "Câu 1: 24/9, 1-5 giờ chiều, miễn phí vì đơn trên $500. Câu 2: đính chính — ghế văn phòng giao riêng ngày 30/9. Câu 3 (30 giây): đọc đủ 4 mặt hàng + số lượng + giá, kết bằng tổng $1,000. Thử thách: đọc số tiền nhanh và chính xác.",
+      "modelAnswer": "1) Your order will be delivered on September 24th, between 1 and 5 p.m. Delivery is free because your order is over 500 dollars. 2) Actually, not everything will arrive together. The four office chairs will be delivered separately on September 30th. 3) Sure. You ordered twenty boxes of A4 printer paper for 180 dollars, ten black ink cartridges for 250 dollars, four office chairs for 480 dollars, and six desk organizers for 90 dollars. The total comes to 1,000 dollars, and it was paid by credit card."
+    },
+    {
+      "part": 5,
+      "code": "SPK-PB-P5-01",
+      "topic": "Công nghệ trong lớp học",
+      "difficulty": "EASY",
+      "status": "PUBLISHED",
+      "prompt": "Do you agree or disagree with the following statement? Students learn better when teachers use technology, such as videos and online games, in the classroom. Give specific reasons and examples to support your opinion.",
+      "rubricNotes": "Câu đầu nêu rõ đồng ý/không đồng ý. Hai lý do có ví dụ (bài học trực quan, tăng hứng thú / mất tập trung, phụ thuộc thiết bị). Câu kết. Thời lượng 45-60 giây.",
+      "modelAnswer": "I agree that students learn better when teachers use technology in the classroom. First, videos make difficult ideas easier to understand. For example, when my science teacher showed us a short video about how volcanoes work, everyone understood the lesson much faster than from the textbook. Second, online games make learning more fun, so students pay more attention. In my English class, we played vocabulary quizzes on our phones, and I remembered the new words much better. Of course, teachers should control how much time students spend on screens, but overall, technology is a powerful tool for learning."
+    },
+    {
+      "part": 5,
+      "code": "SPK-PB-P5-02",
+      "topic": "Sống ở thành phố hay nông thôn",
+      "difficulty": "MEDIUM",
+      "status": "PUBLISHED",
+      "prompt": "Some people prefer to live in a big city. Others prefer to live in the countryside. Which do you prefer and why? Give specific reasons and examples to support your opinion.",
+      "rubricNotes": "Chọn một nơi sống, đưa 2 lý do (việc làm, tiện ích / không khí, chi phí, nhịp sống). Có ví dụ cá nhân. Có thể thừa nhận ưu điểm của lựa chọn còn lại trước khi kết luận.",
+      "modelAnswer": "I prefer to live in a big city for two reasons. First, cities offer many more job opportunities. Most large companies have their offices in the city, so young people like me can find better jobs with higher salaries. Second, life in the city is very convenient. For example, in my neighborhood, there is a hospital, a supermarket and several schools within ten minutes of my apartment, and I can find food at any time of the day. It is true that the countryside is quieter and the air is cleaner, and I enjoy visiting my grandparents there on holidays. However, for my daily life and my career, the city is the better choice."
+    },
+    {
+      "part": 5,
+      "code": "SPK-PB-P5-03",
+      "topic": "Làm việc nhóm hay làm việc độc lập",
+      "difficulty": "MEDIUM",
+      "status": "PUBLISHED",
+      "prompt": "Which do you think is more effective: working on a project as part of a team or working on a project alone? Give specific reasons and examples to support your opinion.",
+      "rubricNotes": "Nêu rõ lựa chọn. Lý do: chia sẻ ý tưởng, phân công công việc / chủ động, không phụ thuộc. Ví dụ dự án thật ở trường hoặc công ty. Từ nối mạch lạc.",
+      "modelAnswer": "In my opinion, working as part of a team is more effective for most projects. The first reason is that team members can share different ideas. When people with different backgrounds work together, they often find creative solutions that one person would never think of. The second reason is that a team can divide the work and finish faster. For example, last semester my classmates and I did a marketing project. One person did the research, another designed the slides, and I wrote the report, so we finished a week early and got a high score. Working alone gives you more control, but a good team can achieve much more."
+    },
+    {
+      "part": 5,
+      "code": "SPK-PB-P5-04",
+      "topic": "Quy định đồng phục công sở",
+      "difficulty": "HARD",
+      "status": "PUBLISHED",
+      "prompt": "Some companies require their employees to wear uniforms or follow a strict dress code. Do you think this is a good policy? Why or why not? Give specific reasons and examples to support your opinion.",
+      "rubricNotes": "Nêu rõ ủng hộ hay phản đối. Lý do: hình ảnh chuyên nghiệp, bình đẳng, tiết kiệm thời gian / hạn chế cá tính, thoải mái khi làm việc. Ví dụ ngành nghề cụ thể (ngân hàng, hàng không, công ty công nghệ). Cấu trúc rõ ràng, có câu kết.",
+      "modelAnswer": "I think requiring uniforms or a dress code is a good policy for many companies, especially those that work directly with customers. First, uniforms create a professional image. For example, when I go to a bank and all the staff wear the same neat uniform, I feel that the bank is reliable and well organized. Second, uniforms make employees feel equal, because nobody has to worry about wearing expensive clothes. They also save time in the morning, since employees don't need to decide what to wear. However, for companies where staff never meet customers, like some technology firms, a relaxed dress code may help people feel comfortable and creative. So overall, I support dress codes, but they should match the type of job."
+    }
+  ]
+}

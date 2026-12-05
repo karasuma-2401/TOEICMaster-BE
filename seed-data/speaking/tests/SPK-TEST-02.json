@@ -1,0 +1,92 @@
+{
+  "code": "SPK-TEST-02",
+  "title": "TOEIC Speaking Practice Test 02",
+  "description": "Đề luyện thi TOEIC Speaking số 02 theo cấu trúc ETS: 11 câu, 5 Part. Chủ đề: thời tiết, du lịch, nhà ga, nhà hàng, công viên, lớp học cộng đồng, sinh viên đi làm thêm.",
+  "contentMode": "DIRECT",
+  "questions": [
+    {
+      "part": 1,
+      "sequenceNumber": 1,
+      "content": {
+        "passage": "Here is your weekend weather report for the Bayside area. Saturday will begin with heavy rain and strong winds, so drivers should be careful on the coastal highway. By the afternoon, the rain will move east, and temperatures will rise to about twenty-four degrees. Sunday looks bright and sunny, which makes it a perfect day for the annual harbor festival. Stay tuned for traffic updates after this short message from our sponsors.",
+        "rubricNotes": "Phát âm chính xác số 'twenty-four degrees'. Ngắt nghỉ trước 'so drivers should be careful' và 'which makes it'. Nhấn vào thông tin chính: heavy rain, strong winds, bright and sunny. Âm cuối -s/-ed: winds, drivers, temperatures.",
+        "modelAnswer": "Đọc như phát thanh viên dự báo thời tiết: rõ ràng, nhịp đều. Ngắt sau 'Bayside area', sau 'strong winds', sau 'move east'. Nhấn vào 'heavy rain', 'twenty-four degrees', 'bright and sunny', 'annual harbor festival'."
+      }
+    },
+    {
+      "part": 1,
+      "sequenceNumber": 2,
+      "content": {
+        "passage": "Thank you for joining today's walking tour of the Old Harbor district. During the next ninety minutes, we will visit the lighthouse, the fish market, and the historic customs building. Please stay close to the group and follow the guide holding the blue umbrella. If you need a break, there are benches and restrooms near the town square. At the end of the tour, you are welcome to enjoy a free cup of tea at the Seaside Café.",
+        "rubricNotes": "Liệt kê 'the lighthouse, the fish market, and the historic customs building' lên-lên-xuống. Phát âm rõ 'ninety minutes', 'historic', 'customs'. Ngắt hơi trước mệnh đề 'If you need a break' và sau 'At the end of the tour'.",
+        "modelAnswer": "Đọc với giọng hướng dẫn viên du lịch thân thiện. Ngắt nghỉ sau 'Old Harbor district', giữa các địa điểm trong danh sách, và sau 'If you need a break'. Nhấn vào 'ninety minutes', 'blue umbrella', 'free cup of tea'."
+      }
+    },
+    {
+      "part": 2,
+      "sequenceNumber": 1,
+      "content": {
+        "imageFile": "images/SPK-T02-P2-01.jpg",
+        "imageAlt": "A large covered train station platform area with many passengers standing and walking under a long roof supported by concrete pillars. Digital information screens hang near the gates; bright daylight shines at the far end.",
+        "rubricNotes": "Nêu bối cảnh (nhà ga, sân ga có mái che). Mô tả đám đông và hành động (standing, waiting, walking, carrying backpacks). Mô tả kiến trúc: pillars, roof, lights, screens. Suy đoán thời điểm (giờ cao điểm buổi sáng).",
+        "modelAnswer": "This picture was taken inside a large train station. There is a long platform area under a high roof, and it is supported by big concrete pillars. Many passengers are standing in groups or walking toward the trains. Most of them are wearing jackets, and several people are carrying backpacks or pulling suitcases. Near the gates, there are some digital screens that probably show departure times. The lights on the ceiling are on, but the far end of the station is very bright because of the daylight outside. It looks like rush hour in the morning, and the people are probably waiting for their trains to work."
+      }
+    },
+    {
+      "part": 2,
+      "sequenceNumber": 2,
+      "content": {
+        "imageFile": "images/SPK-T02-P2-02.jpg",
+        "imageAlt": "A chef in a white shirt, striped blue apron and striped cap is chopping green herbs with a large knife on a green cutting board in a professional kitchen. Stainless steel counters, ovens and stoves are behind him.",
+        "rubricNotes": "Tập trung vào nhân vật chính: trang phục (apron, cap), hành động (chopping, cutting). Mô tả đồ vật (knife, cutting board, ovens, stoves). Dùng giới từ: in front of him, behind him, on the right. Có thể suy đoán (chuẩn bị cho giờ mở cửa).",
+        "modelAnswer": "This is a picture of a chef working in a restaurant kitchen. The man in the center is wearing a white shirt, a blue striped apron and a striped cap. He is chopping some green herbs with a large knife on a green cutting board, and he looks very focused on his work. On the counter in front of him, there is a small pile of chopped onions. Behind him, I can see stainless steel stoves, ovens and some pots on the shelves. On the right side, there is a blue trash bin next to the wall. The kitchen looks clean and organized, so I think he is preparing ingredients before the restaurant opens for lunch."
+      }
+    },
+    {
+      "part": 3,
+      "sequenceNumber": 1,
+      "content": {
+        "context": "Imagine that your city council is conducting a survey about public parks. You have agreed to participate in a telephone interview about parks in your community.",
+        "questions": [
+          "How often do you visit a park, and who do you usually go with?",
+          "What activities do you usually do when you go to a park?",
+          "If the city could add one new facility to your local park, what should it be and why?"
+        ],
+        "rubricNotes": "Câu 5: tần suất + người đi cùng. Câu 6: 1-2 hoạt động cụ thể. Câu 7: đề xuất 1 tiện ích rõ ràng (ví dụ: sân chơi, đường chạy, nhà vệ sinh, đèn chiếu sáng) và giải thích ích lợi cho cộng đồng.",
+        "modelAnswer": "1) I visit a park about twice a week, usually with my younger brother in the late afternoon. 2) We usually go jogging around the lake, and sometimes we play badminton on the grass. 3) I think the city should add more lights along the walking paths. Many people like to exercise after work, but the park gets very dark in the evening, so it doesn't feel safe. With better lighting, more people could use the park at night, and it would also help prevent accidents."
+      }
+    },
+    {
+      "part": 4,
+      "sequenceNumber": 1,
+      "content": {
+        "documentTitle": "Greenfield Community Center · Spring Class Schedule (April 6 - May 29)",
+        "documentRows": [
+          { "label": "Beginner Yoga", "value": "Mon & Wed, 6:00 - 7:00 p.m. · Room 101 · $60" },
+          { "label": "Italian Cooking", "value": "Tuesday, 6:30 - 8:30 p.m. · Kitchen Studio · $95 (ingredients included)" },
+          { "label": "Digital Photography", "value": "Thursday, 7:00 - 8:30 p.m. · Room 203 · $80 (bring your own camera)" },
+          { "label": "Watercolor Painting", "value": "Saturday, 9:00 - 11:00 a.m. · Art Room · $70" },
+          { "label": "Kids' Swimming", "value": "Saturday, 1:00 - 2:00 p.m. · Main Pool · $55" },
+          { "label": "Registration", "value": "Online or at front desk; 10% discount for members" }
+        ],
+        "callerIntro": "Hello, I saw an advertisement for your spring classes, and I'm interested in signing up. Could you answer a few questions for me?",
+        "questions": [
+          "When do the spring classes begin, and how can I register?",
+          "I heard that the cooking class costs extra because of the ingredients. Is that right?",
+          "I'm only free on weekends. Could you tell me about the classes I could take?"
+        ],
+        "rubricNotes": "Câu 8: ngày bắt đầu (April 6) + cách đăng ký (online / front desk). Câu 9: đính chính — giá $95 đã bao gồm nguyên liệu. Câu 10: nêu đủ 2 lớp thứ Bảy (tên, giờ, phòng, giá), có thể nhắc giảm giá 10% cho hội viên.",
+        "modelAnswer": "1) The spring classes begin on April 6th, and you can register either online or at our front desk. 2) Actually, there's no extra charge. The Italian cooking class costs 95 dollars, and that price already includes all the ingredients. 3) Sure. There are two classes on Saturdays. The first one is Watercolor Painting, from 9 to 11 a.m. in the Art Room, and it costs 70 dollars. The second one is Kids' Swimming, from 1 to 2 p.m. in the Main Pool, for 55 dollars. Also, if you are a member, you can get a 10 percent discount."
+      }
+    },
+    {
+      "part": 5,
+      "sequenceNumber": 1,
+      "content": {
+        "prompt": "Do you agree or disagree with the following statement? University students should have a part-time job while they are studying. Give specific reasons and examples to support your opinion.",
+        "rubricNotes": "Nêu rõ đồng ý/không đồng ý ở câu đầu. Hai lý do: kỹ năng làm việc, tài chính, quản lý thời gian (hoặc ngược lại: ảnh hưởng học tập). Có ví dụ cá nhân. Câu kết khẳng định lại quan điểm.",
+        "modelAnswer": "I agree that university students should have a part-time job while they are studying. The first reason is that a part-time job teaches practical skills that students cannot learn in the classroom. For example, when I worked at a coffee shop in my second year, I learned how to communicate with customers and solve problems quickly. The second reason is that students become more independent with money. They learn the value of what they earn, and they can pay for some of their own expenses instead of depending completely on their parents. Of course, students should not work too many hours, maybe only ten to fifteen hours a week, so that they still have enough time to study. Overall, I believe a part-time job is a valuable experience for university students."
+      }
+    }
+  ]
+}
