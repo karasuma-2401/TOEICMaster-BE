@@ -4,6 +4,7 @@ This directory contains practical test scenarios (UAT), operational documentatio
 
 - [Sprint 3 Review](./sprint3-review.md): Speaking tasks, four-skill UX, and cross-checking the AI Writing report.
 - [Speaking UAT](./speaking-uat-runbook.md) and [previous Speaking report](./speaking-audit-report.md).
+- [Speaking seed data](./speaking-seed-data.md): load the 3 Speaking tests and the practice bank through the Admin API.
 
 ---
 
