@@ -1,0 +1,93 @@
+{
+  "code": "SPK-TEST-01",
+  "title": "TOEIC Speaking Practice Test 01",
+  "description": "Đề luyện thi TOEIC Speaking số 01 theo cấu trúc ETS: 11 câu, 5 Part. Chủ đề: giao thông, thể dục, chợ, văn phòng, công nghệ, công tác, môi trường làm việc.",
+  "contentMode": "DIRECT",
+  "questions": [
+    {
+      "part": 1,
+      "sequenceNumber": 1,
+      "content": {
+        "passage": "Good morning, passengers, and welcome aboard the Riverside Express to Port Harbor. This train will stop at Maple Street, Central Station, and Lakeview before arriving at its final destination. Food and drinks are available in the café car, which is located in the middle of the train. Please keep your bags in the overhead racks or under your seat, and remember to take all of your belongings with you when you leave. We hope you enjoy your trip.",
+        "rubricNotes": "Ngắt nghỉ đúng ở dấu phẩy khi liệt kê ba ga (Maple Street, Central Station, and Lakeview) và lên giọng ở các mục đầu, xuống giọng ở mục cuối. Phát âm rõ tên riêng Riverside Express, Port Harbor. Nhấn trọng âm đúng: destination, available, belongings.",
+        "modelAnswer": "Đọc với tốc độ vừa phải, giọng thân thiện như thông báo trên tàu. Ngắt hơi sau 'passengers', sau mỗi tên ga trong danh sách, và trước 'which is located'. Nhấn vào 'café car', 'overhead racks', 'all of your belongings'."
+      }
+    },
+    {
+      "part": 1,
+      "sequenceNumber": 2,
+      "content": {
+        "passage": "Are you tired of crowded gyms and expensive memberships? Then come to Fit Zone, the newest fitness center in Greenville. We offer yoga, swimming, and cycling classes every day of the week, from early morning until late at night. Our friendly trainers will create a personal plan that matches your goals and your schedule. Sign up before the end of this month and receive your first two weeks absolutely free. Visit us on Oak Avenue or call us today.",
+        "rubricNotes": "Câu hỏi mở đầu (Are you tired...) phải lên giọng ở cuối. Liệt kê 'yoga, swimming, and cycling' lên-lên-xuống. Nhấn mạnh thông tin khuyến mãi 'first two weeks absolutely free'. Phát âm rõ âm cuối: gyms, memberships, trainers, goals.",
+        "modelAnswer": "Đọc với giọng quảng cáo hào hứng. Lên giọng ở câu hỏi đầu tiên, ngắt nghỉ sau 'Fit Zone', sau mỗi môn trong danh sách, và trước 'from early morning'. Nhấn vào 'newest', 'personal plan', 'absolutely free'."
+      }
+    },
+    {
+      "part": 2,
+      "sequenceNumber": 1,
+      "content": {
+        "imageFile": "images/SPK-T01-P2-01.jpg",
+        "imageAlt": "A busy outdoor vegetable market. In the center, two male vendors in aprons arrange bundles of green vegetables in plastic bags on a stall. A cart with green crates and red tomatoes is in the foreground; a woman walks by on the left.",
+        "rubricNotes": "Mở bài giới thiệu bối cảnh (chợ ngoài trời). Mô tả người chính và hành động bằng thì hiện tại tiếp diễn, dùng giới từ vị trí (in the foreground, on the left, in the background). Kết bằng cảm nhận hoặc suy đoán hợp lý.",
+        "modelAnswer": "This picture was taken at a busy outdoor market. In the middle of the picture, two men wearing aprons are working at a vegetable stall. One of them is holding a large plastic bag full of green vegetables, and it looks like they are preparing the produce for customers. On the table, there are many bundles of fresh vegetables, such as long green beans and cabbages. In the foreground, I can see a metal cart with green crates and a bag of red tomatoes. On the left, a woman in a colorful T-shirt is walking past the stall, and in the background there are more stalls under plastic covers. Overall, the market seems lively and busy, so I think it is early in the morning when people come to buy fresh food."
+      }
+    },
+    {
+      "part": 2,
+      "sequenceNumber": 2,
+      "content": {
+        "imageFile": "images/SPK-T01-P2-02.jpg",
+        "imageAlt": "Five people sit side by side at a long table in an office, each working on a laptop. The table is covered with cables, a desk phone, drink bottles and a red snack box; window blinds and a whiteboard are in the background.",
+        "rubricNotes": "Nêu số người, vị trí ngồi, hoạt động (working on laptops). Mô tả đồ vật trên bàn (cables, phone, bottles). Có thể suy đoán bối cảnh (làm thêm giờ, hạn chót dự án). Dùng từ nối: next to, behind, on the right.",
+        "modelAnswer": "This picture shows a group of people working together in an office. There are five people sitting side by side at a long table, and each of them is looking at a laptop computer. The woman on the left has blond hair, and the man next to her is resting his hand on his chin as if he is thinking hard. The table is quite messy. There are a lot of cables, a black desk phone, some water bottles and a red snack box near the front. In the background, I can see window blinds and a whiteboard on the wall. The room is a little dark, so maybe they are working late in the evening to finish an important project before a deadline."
+      }
+    },
+    {
+      "part": 3,
+      "sequenceNumber": 1,
+      "content": {
+        "context": "Imagine that a technology company is doing research in your country. You have agreed to participate in a telephone interview about using smartphones.",
+        "questions": [
+          "How many hours a day do you usually spend on your smartphone?",
+          "What do you use your smartphone for most often, and why?",
+          "Do you think young children should be allowed to have their own smartphones? Why or why not?"
+        ],
+        "rubricNotes": "Câu 5-6 (15 giây): trả lời trực tiếp + 1 chi tiết. Câu 7 (30 giây): nêu rõ quan điểm, 2 lý do hoặc 1 lý do + ví dụ. Dùng lại từ khóa của câu hỏi để mở đầu câu trả lời.",
+        "modelAnswer": "1) I usually spend about three hours a day on my smartphone, mostly in the evening after work. 2) I use it most often for sending messages, because it is the fastest way to keep in touch with my family and coworkers. 3) I don't think young children should have their own smartphones. First, they can easily spend too much time playing games instead of studying or playing outside. Second, there is a lot of content online that is not suitable for children. Parents can lend them a phone when they really need one."
+      }
+    },
+    {
+      "part": 4,
+      "sequenceNumber": 1,
+      "content": {
+        "documentTitle": "Business Trip Itinerary · Ms. Laura Chen, Sales Director · Singapore",
+        "documentRows": [
+          { "label": "Mon, Mar 9 · 7:30 a.m.", "value": "Depart Hanoi (Flight SQ 175), arrive Singapore 12:05 p.m." },
+          { "label": "Mon, Mar 9 · 3:00 p.m.", "value": "Meeting with regional sales team (Marina Office, Room 4B)" },
+          { "label": "Tue, Mar 10 · 9:00 a.m.", "value": "Client visit: Brightway Logistics" },
+          { "label": "Tue, Mar 10 · 1:30 p.m.", "value": "Product demonstration for new distributors" },
+          { "label": "Tue, Mar 10 · 7:00 p.m.", "value": "Dinner with partners (Harbor View Restaurant)" },
+          { "label": "Wed, Mar 11 · 10:00 a.m.", "value": "Return flight (SQ 192), arrive Hanoi 12:20 p.m." },
+          { "label": "Hotel", "value": "Grand Orchard Hotel, 3 nights" }
+        ],
+        "callerIntro": "Hi, this is Laura Chen. I'm leaving for Singapore on Monday, but I don't have my itinerary with me. I'd like to ask you a few questions about my trip.",
+        "questions": [
+          "What time does my flight leave on Monday, and when will I arrive in Singapore?",
+          "I believe I'm meeting with the regional sales team on Tuesday morning. Is that correct?",
+          "Could you give me the details of everything I have scheduled on Tuesday?"
+        ],
+        "rubricNotes": "Câu 8: đọc chính xác giờ khởi hành và giờ đến. Câu 9: thông tin sai — lịch sự đính chính (Actually...) và đưa đúng thời gian/địa điểm. Câu 10 (30 giây): tóm tắt đủ 3 hoạt động ngày thứ Ba theo thứ tự thời gian.",
+        "modelAnswer": "1) Your flight, SQ 175, leaves Hanoi at 7:30 a.m. on Monday, and you will arrive in Singapore at 12:05 p.m. 2) Actually, that's not correct. Your meeting with the regional sales team is on Monday afternoon at 3 p.m., in Room 4B at the Marina Office. 3) Sure. You have three things scheduled on Tuesday. First, at 9 a.m., you will visit a client, Brightway Logistics. Then, at 1:30 p.m., you will give a product demonstration for new distributors. Finally, at 7 p.m., you will have dinner with partners at the Harbor View Restaurant."
+      }
+    },
+    {
+      "part": 5,
+      "sequenceNumber": 1,
+      "content": {
+        "prompt": "Some people prefer to work for a large company. Others prefer to work for a small company. Which would you prefer and why? Give specific reasons and examples to support your opinion.",
+        "rubricNotes": "Câu mở đầu nêu rõ lựa chọn. Hai lý do có ví dụ cụ thể (kinh nghiệm bản thân hoặc người quen). Dùng từ nối (First, In addition, For example). Câu kết nhắc lại quan điểm. Nói đủ khoảng 50-60 giây.",
+        "modelAnswer": "Personally, I would prefer to work for a large company, for two main reasons. First, large companies usually offer more training programs and career opportunities. For example, my cousin works for a big bank, and in just three years she has attended several courses and been promoted twice. Second, large companies are generally more stable. They have more customers and more money, so employees are less likely to lose their jobs when the economy is weak. Of course, small companies can be friendlier and more flexible, but for my long-term career, I think the benefits of a large company are more important. That is why I would choose to work for a large company."
+      }
+    }
+  ]
+}
