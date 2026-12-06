@@ -22,6 +22,12 @@ public interface IFlashcardRepository
         FlashcardCardInput input,
         DateTimeOffset nowUtc,
         CancellationToken cancellationToken);
+    Task<FlashcardDeck?> EditOwnedDeckAsync(
+        Guid userId, Guid deckId, string title, string? description, DateTimeOffset nowUtc, CancellationToken cancellationToken);
+    Task<FlashcardCard?> EditOwnedCardAsync(
+        Guid userId, Guid deckId, Guid cardId, FlashcardCardInput input, DateTimeOffset nowUtc, CancellationToken cancellationToken);
+    Task<bool> DeleteOwnedCardAsync(
+        Guid userId, Guid deckId, Guid cardId, DateTimeOffset nowUtc, CancellationToken cancellationToken);
     Task<UserFlashcardProgress?> UpsertProgressAtomicAsync(
         Guid userId,
         Guid cardId,
