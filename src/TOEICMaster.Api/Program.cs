@@ -1,23 +1,30 @@
 using System.Diagnostics;
 using System.Text.Json.Serialization;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
+using Minio;
 using Scalar.AspNetCore;
 using TOEICMaster.Api.Configuration;
 using TOEICMaster.Api.ExceptionHandling;
 using TOEICMaster.Application;
 using TOEICMaster.Application.Common.Interfaces;
+using TOEICMaster.Application.Exams;
 using TOEICMaster.Infrastructure;
 using TOEICMaster.Infrastructure.Persistence;
 using TOEICMaster.Infrastructure.Persistence.Seeders;
 
 var runAdminSeed = args.Any(argument => argument.Equals("--seed-admin", StringComparison.OrdinalIgnoreCase));
 var runFlashcardSeed = args.Any(argument => argument.Equals("--seed-flashcards", StringComparison.OrdinalIgnoreCase));
+var runLrReadingSeed = args.Any(argument => argument.Equals("--seed-lr-reading", StringComparison.OrdinalIgnoreCase));
 var configurationArgs = args.Where(argument =>
     !argument.Equals("--seed-admin", StringComparison.OrdinalIgnoreCase) &&
-    !argument.Equals("--seed-flashcards", StringComparison.OrdinalIgnoreCase))
+    !argument.Equals("--seed-flashcards", StringComparison.OrdinalIgnoreCase) &&
+    !argument.Equals("--seed-lr-reading", StringComparison.OrdinalIgnoreCase))
     .ToArray();
 var builder = WebApplication.CreateBuilder(configurationArgs);
-var dotEnvPath = DotEnvConfiguration.FindFile(Directory.GetCurrentDirectory(), builder.Environment.ContentRootPath);
+var dotEnvPath = Environment.GetEnvironmentVariable("TOEICMASTER_SEED_ENV_FILE") is { Length: > 0 } seedEnvFile
+    && runLrReadingSeed
+    ? seedEnvFile
+    : DotEnvConfiguration.FindFile(Directory.GetCurrentDirectory(), builder.Environment.ContentRootPath);
 if (dotEnvPath is not null)
 {
     builder.Configuration.AddToeicMasterDotEnvFile(dotEnvPath);
@@ -61,7 +68,7 @@ builder.Services.AddCors(options => options.AddPolicy("Frontend", policy =>
 }));
 
 var app = builder.Build();
-if (app.Environment.IsDevelopment() && !runAdminSeed && !runFlashcardSeed
+if (app.Environment.IsDevelopment() && !runAdminSeed && !runFlashcardSeed && !runLrReadingSeed
     && !app.Configuration.GetValue<bool>("Startup:SkipSeeders"))
 {
     using var scope = app.Services.CreateScope();
@@ -119,6 +126,26 @@ if (runFlashcardSeed)
     var db = scope.ServiceProvider.GetRequiredService<ToeicDbContext>();
     await FlashcardDataSeeder.SeedBuiltInDecksAsync(db, CancellationToken.None);
     app.Logger.LogInformation("Built-in flashcard decks seeding completed.");
+    return;
+}
+
+if (runLrReadingSeed)
+{
+    if (!Guid.TryParse(app.Configuration["LrSeed:ActorUserId"], out var actorId) || actorId == Guid.Empty)
+        throw new InvalidOperationException("Provide an administrator ID in LrSeed:ActorUserId.");
+    var source = app.Configuration["LrSeed:ListeningRevisionId"];
+    if (!string.IsNullOrWhiteSpace(source) && (!Guid.TryParse(source, out var sourceId) || sourceId == Guid.Empty))
+        throw new InvalidOperationException("LrSeed:ListeningRevisionId must be a valid revision ID.");
+
+    await using var scope = app.Services.CreateAsyncScope();
+    var services = scope.ServiceProvider;
+    var seeder = new LrReadingDataSeeder(services.GetRequiredService<ToeicDbContext>(),
+        services.GetRequiredService<IMinioClient>(), services.GetRequiredService<IExamMediaStore>(),
+        services.GetRequiredService<TimeProvider>());
+    var result = await seeder.SeedAsync(actorId, string.IsNullOrWhiteSpace(source) ? null : Guid.Parse(source),
+        app.Lifetime.ApplicationStopping);
+    app.Logger.LogInformation("L&R seed completed. Exam published: {ExamPublished}. Practice items created: {PracticeItemsCreated}.",
+        result.ExamPublished, result.PracticeItemsCreated);
     return;
 }
 
