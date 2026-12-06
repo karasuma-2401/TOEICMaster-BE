@@ -377,6 +377,18 @@ A missing or empty `selectedKey` counts as skipped, while any other value must b
 The user ID is always read from the JWT `sub` or `NameIdentifier` claim.
 Statistics are aggregated in PostgreSQL and do not read attempts from other users.
 
+## Flashcard editing
+
+These endpoints require a Bearer token and apply to custom decks owned by the authenticated learner.
+
+| Method | Path | Request | Success |
+| --- | --- | --- | --- |
+| PUT | `/api/v1/flashcards/decks/{deckId}` | `title` and optional `description` | `200` updated deck |
+| PUT | `/api/v1/flashcards/decks/{deckId}/cards/{cardId}` | Same fields as adding a word | `200` updated card |
+| DELETE | `/api/v1/flashcards/decks/{deckId}/cards/{cardId}` | None | `204` |
+
+The endpoints return `404` for built-in decks, decks owned by another learner, or cards outside the selected deck. Renaming preserves the deck slug. Editing a card preserves its study progress. Deleting a card removes its study progress and can leave an empty deck.
+
 ## Authentication Rate Limiting
 
 Authentication endpoints apply a fixed-window rate limit by IP address per API instance:

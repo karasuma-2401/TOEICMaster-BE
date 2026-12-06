@@ -160,3 +160,50 @@ public sealed class RecordFlashcardMatchCommandValidator : AbstractValidator<Rec
             .LessThanOrEqualTo(500);
     }
 }
+
+public sealed record EditFlashcardDeckCommand(Guid UserId, Guid DeckId, EditFlashcardDeckRequest Request)
+    : IRequest<FlashcardDeckDto?>;
+
+public sealed record EditFlashcardCardCommand(Guid UserId, Guid DeckId, Guid CardId, CreateFlashcardCardRequest Request)
+    : IRequest<FlashcardCardDto?>;
+
+public sealed record DeleteFlashcardCardCommand(Guid UserId, Guid DeckId, Guid CardId) : IRequest<bool>;
+
+public sealed class EditFlashcardDeckCommandValidator : AbstractValidator<EditFlashcardDeckCommand>
+{
+    public EditFlashcardDeckCommandValidator()
+    {
+        RuleFor(x => x.UserId).NotEmpty();
+        RuleFor(x => x.DeckId).NotEmpty();
+        RuleFor(x => x.Request).NotNull();
+        When(x => x.Request is not null, () =>
+        {
+            RuleFor(x => x.Request.Title).NotEmpty().MaximumLength(120);
+            RuleFor(x => x.Request.Description).MaximumLength(400);
+        });
+    }
+}
+
+public sealed class EditFlashcardCardCommandValidator : AbstractValidator<EditFlashcardCardCommand>
+{
+    public EditFlashcardCardCommandValidator()
+    {
+        RuleFor(x => x.UserId).NotEmpty();
+        RuleFor(x => x.DeckId).NotEmpty();
+        RuleFor(x => x.CardId).NotEmpty();
+        RuleFor(x => x.Request).NotNull();
+        var validator = new InlineValidator<CreateFlashcardCardRequest>();
+        FlashcardCardValidationRules.Configure(validator);
+        RuleFor(x => x.Request).SetValidator(validator);
+    }
+}
+
+public sealed class DeleteFlashcardCardCommandValidator : AbstractValidator<DeleteFlashcardCardCommand>
+{
+    public DeleteFlashcardCardCommandValidator()
+    {
+        RuleFor(x => x.UserId).NotEmpty();
+        RuleFor(x => x.DeckId).NotEmpty();
+        RuleFor(x => x.CardId).NotEmpty();
+    }
+}

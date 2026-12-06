@@ -89,6 +89,18 @@ public sealed class FlashcardHandlersTests
             return Task.FromResult<FlashcardDeckAddCardResult?>(new FlashcardDeckAddCardResult(deck.Slug, card));
         }
 
+        public Task<FlashcardDeck?> EditOwnedDeckAsync(
+            Guid userId, Guid deckId, string title, string? description, DateTimeOffset nowUtc, CancellationToken cancellationToken) =>
+            throw new NotSupportedException();
+
+        public Task<FlashcardCard?> EditOwnedCardAsync(
+            Guid userId, Guid deckId, Guid cardId, FlashcardCardInput input, DateTimeOffset nowUtc, CancellationToken cancellationToken) =>
+            throw new NotSupportedException();
+
+        public Task<bool> DeleteOwnedCardAsync(
+            Guid userId, Guid deckId, Guid cardId, DateTimeOffset nowUtc, CancellationToken cancellationToken) =>
+            throw new NotSupportedException();
+
         public Task<UserFlashcardProgress?> UpsertProgressAtomicAsync(
             Guid userId,
             Guid cardId,

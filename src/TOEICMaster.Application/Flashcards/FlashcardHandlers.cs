@@ -5,6 +5,10 @@ namespace TOEICMaster.Application.Flashcards;
 
 internal static class FlashcardMapper
 {
+    public static FlashcardCardInput ToInput(CreateFlashcardCardRequest card) =>
+        new(card.Term, card.Phonetic, card.PartOfSpeech, card.MeaningVi, card.ExampleEn,
+            card.ExampleVi, card.Collocations, card.ToeicPart, card.Level);
+
     public static FlashcardDeckDto ToDto(FlashcardDeck deck) =>
         new(
             deck.Id,
@@ -115,16 +119,7 @@ public sealed class CreateFlashcardDeckCommandHandler(
         CancellationToken cancellationToken)
     {
         var inputs = command.Request.Cards
-            .Select(card => new FlashcardCardInput(
-                card.Term,
-                card.Phonetic,
-                card.PartOfSpeech,
-                card.MeaningVi,
-                card.ExampleEn,
-                card.ExampleVi,
-                card.Collocations,
-                card.ToeicPart,
-                card.Level))
+            .Select(FlashcardMapper.ToInput)
             .ToArray();
 
         var deck = FlashcardDeck.CreateCustom(
@@ -209,16 +204,7 @@ public sealed class AddFlashcardCardCommandHandler(
         AddFlashcardCardCommand command,
         CancellationToken cancellationToken)
     {
-        var input = new FlashcardCardInput(
-            command.Request.Term,
-            command.Request.Phonetic,
-            command.Request.PartOfSpeech,
-            command.Request.MeaningVi,
-            command.Request.ExampleEn,
-            command.Request.ExampleVi,
-            command.Request.Collocations,
-            command.Request.ToeicPart,
-            command.Request.Level);
+        var input = FlashcardMapper.ToInput(command.Request);
 
         var added = await repository.AddCardToOwnedDeckAsync(
             command.UserId,
@@ -260,4 +246,34 @@ public sealed class RecordFlashcardMatchCommandHandler(
 
         return FlashcardMapper.ToDto(record, isNewRecord);
     }
+}
+
+public sealed class EditFlashcardDeckCommandHandler(IFlashcardRepository repository, TimeProvider timeProvider)
+    : IRequestHandler<EditFlashcardDeckCommand, FlashcardDeckDto?>
+{
+    public async Task<FlashcardDeckDto?> Handle(EditFlashcardDeckCommand command, CancellationToken cancellationToken)
+    {
+        var deck = await repository.EditOwnedDeckAsync(command.UserId, command.DeckId, command.Request.Title,
+            command.Request.Description, timeProvider.GetUtcNow(), cancellationToken);
+        return deck is null ? null : FlashcardMapper.ToDto(deck);
+    }
+}
+
+public sealed class EditFlashcardCardCommandHandler(IFlashcardRepository repository, TimeProvider timeProvider)
+    : IRequestHandler<EditFlashcardCardCommand, FlashcardCardDto?>
+{
+    public async Task<FlashcardCardDto?> Handle(EditFlashcardCardCommand command, CancellationToken cancellationToken)
+    {
+        var card = await repository.EditOwnedCardAsync(command.UserId, command.DeckId, command.CardId,
+            FlashcardMapper.ToInput(command.Request), timeProvider.GetUtcNow(), cancellationToken);
+        return card is null ? null : FlashcardMapper.ToDto(card);
+    }
+}
+
+public sealed class DeleteFlashcardCardCommandHandler(IFlashcardRepository repository, TimeProvider timeProvider)
+    : IRequestHandler<DeleteFlashcardCardCommand, bool>
+{
+    public Task<bool> Handle(DeleteFlashcardCardCommand command, CancellationToken cancellationToken) =>
+        repository.DeleteOwnedCardAsync(command.UserId, command.DeckId, command.CardId, timeProvider.GetUtcNow(),
+            cancellationToken);
 }

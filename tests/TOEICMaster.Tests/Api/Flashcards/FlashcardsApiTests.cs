@@ -18,6 +18,66 @@ public sealed class FlashcardsApiTests(FlashcardsApiFactory factory)
     : FlashcardsPostgresTestBase(factory), IClassFixture<FlashcardsApiFactory>
 {
     [Fact]
+    public async Task Owner_can_rename_deck_edit_card_and_delete_last_card_while_other_users_cannot()
+    {
+        var ownerId = await CreateUserAsync();
+        var otherId = await CreateUserAsync();
+        var deck = await CreateDeckAsync(ownerId);
+        var anotherDeck = await CreateDeckAsync(ownerId);
+        var builtIn = await CreateDeckAsync(null);
+        var cardId = deck.Cards.Single().Id;
+        await SeedProgressAsync(ownerId, cardId);
+        using var owner = CreateUserClient(ownerId);
+        using var other = CreateUserClient(otherId);
+        using var guest = Factory.CreateClient();
+
+        var deckUrl = $"/api/v1/flashcards/decks/{deck.Id}";
+        var cardUrl = $"{deckUrl}/cards/{cardId}";
+        var details = new EditFlashcardDeckRequest("  Retitled vocabulary  ", null);
+        var word = CardRequest("  approve  ");
+        using var guestDelete = await guest.DeleteAsync(cardUrl);
+        using var otherEdit = await other.PutAsJsonAsync(deckUrl, details);
+        using var otherDelete = await other.DeleteAsync(cardUrl);
+        using var wrongDeck = await owner.PutAsJsonAsync(
+            $"/api/v1/flashcards/decks/{anotherDeck.Id}/cards/{cardId}", word);
+        using var builtInEdit = await owner.PutAsJsonAsync(
+            $"/api/v1/flashcards/decks/{builtIn.Id}/cards/{builtIn.Cards.Single().Id}", word);
+        using var invalidWord = await owner.PutAsJsonAsync(cardUrl, word with { MeaningVi = "" });
+        Assert.Equal(HttpStatusCode.Unauthorized, guestDelete.StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, otherEdit.StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, otherDelete.StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, wrongDeck.StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, builtInEdit.StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, invalidWord.StatusCode);
+
+        using var renamed = await owner.PutAsJsonAsync(deckUrl, details);
+        Assert.Equal(HttpStatusCode.OK, renamed.StatusCode);
+        var savedDeck = await renamed.Content.ReadFromJsonAsync<FlashcardDeckDto>();
+        Assert.NotNull(savedDeck);
+        Assert.Equal("Retitled vocabulary", savedDeck.Title);
+        Assert.Equal(string.Empty, savedDeck.Description);
+        Assert.Equal(deck.Slug, savedDeck.Slug);
+
+        using var edited = await owner.PutAsJsonAsync(cardUrl, word);
+        Assert.Equal(HttpStatusCode.OK, edited.StatusCode);
+        var savedCard = await edited.Content.ReadFromJsonAsync<FlashcardCardDto>();
+        Assert.NotNull(savedCard);
+        Assert.Equal(cardId, savedCard.Id);
+        Assert.Equal("approve", savedCard.Term);
+        await using var db = CreateDbContext();
+        Assert.True(await db.UserFlashcardProgress.AnyAsync(progress => progress.CardId == cardId));
+
+        using var deleted = await owner.DeleteAsync(cardUrl);
+        Assert.Equal(HttpStatusCode.NoContent, deleted.StatusCode);
+        Assert.False(await db.UserFlashcardProgress.AnyAsync(progress => progress.CardId == cardId));
+        var empty = await owner.GetFromJsonAsync<FlashcardDeckDto>($"/api/v1/flashcards/decks/{deck.Slug}");
+        Assert.NotNull(empty);
+        Assert.Empty(empty.Cards);
+        using var added = await owner.PostAsJsonAsync($"{deckUrl}/cards", CardRequest());
+        Assert.Equal(HttpStatusCode.Created, added.StatusCode);
+    }
+
+    [Fact]
     public async Task Workspace_exposes_built_in_and_owned_decks_and_only_the_current_users_progress()
     {
         var userId = await CreateUserAsync();
