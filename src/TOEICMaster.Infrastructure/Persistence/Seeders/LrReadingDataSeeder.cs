@@ -1,7 +1,5 @@
 using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
-using Minio;
-using Minio.DataModel.Args;
 using TOEICMaster.Application.Exams;
 using TOEICMaster.Domain.Entities;
 
@@ -9,26 +7,20 @@ namespace TOEICMaster.Infrastructure.Persistence.Seeders;
 
 public sealed class LrReadingDataSeeder(
     ToeicDbContext db,
-    IMinioClient storage,
-    IExamMediaStore mediaStore,
-    TimeProvider clock)
+    TimeProvider clock,
+    IExamMediaStore? mediaStore = null)
 {
-    public const string ReadingObjectKey = "seed/toeic-lr/reading-v1.json";
     public const string ExamCode = "TOEIC-LR-PRACTICE-01";
     private const string ExamTitle = "TOEIC Listening & Reading Practice Test 01";
     private const long SeedLockKey = 0x544F4549434C5231;
     private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web);
 
-    public async Task<LrReadingSeedResult> SeedAsync(Guid actorId, Guid? listeningRevisionId,
+    public async Task<LrReadingSeedResult> SeedAsync(Stream dataset, Guid actorId, Guid? listeningRevisionId,
         CancellationToken cancellationToken)
     {
-        using var buffer = new MemoryStream();
-        await storage.GetObjectAsync(new GetObjectArgs().WithBucket("exam-media").WithObject(ReadingObjectKey)
-            .WithCallbackStream(stream => stream.CopyTo(buffer)), cancellationToken);
-        buffer.Position = 0;
-        var reading = await JsonSerializer.DeserializeAsync<ReadingDataset>(buffer, JsonOptions, cancellationToken);
+        var reading = await JsonSerializer.DeserializeAsync<ReadingDataset>(dataset, JsonOptions, cancellationToken);
         if (reading is not { Version: 1, Blocks: not null })
-            throw new InvalidDataException("The R2 Reading dataset is missing or uses an unsupported version.");
+            throw new InvalidDataException("The Reading dataset is missing or uses an unsupported version.");
 
         return await db.Database.CreateExecutionStrategy().ExecuteAsync(async token =>
         {
@@ -193,6 +185,9 @@ public sealed class LrReadingDataSeeder(
     private async Task<Dictionary<Guid, string>> ReadMediaKeysAsync(ExamBlock[] blocks,
         CancellationToken cancellationToken)
     {
+        if (mediaStore is null)
+            throw new InvalidOperationException("Configure the exam media store to seed a merged Listening & Reading exam.");
+
         var ids = blocks.SelectMany(block => block.Questions.Select(q => q.ImageAssetId)
                 .Concat(block.ContextBlocks.Select(context => context.ImageAssetId)).Append(block.AudioAssetId))
             .OfType<Guid>().Distinct().ToArray();

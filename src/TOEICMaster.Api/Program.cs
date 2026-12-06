@@ -1,7 +1,6 @@
 using System.Diagnostics;
 using System.Text.Json.Serialization;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
-using Minio;
 using Scalar.AspNetCore;
 using TOEICMaster.Api.Configuration;
 using TOEICMaster.Api.ExceptionHandling;
@@ -133,16 +132,26 @@ if (runLrReadingSeed)
 {
     if (!Guid.TryParse(app.Configuration["LrSeed:ActorUserId"], out var actorId) || actorId == Guid.Empty)
         throw new InvalidOperationException("Provide an administrator ID in LrSeed:ActorUserId.");
-    var source = app.Configuration["LrSeed:ListeningRevisionId"];
-    if (!string.IsNullOrWhiteSpace(source) && (!Guid.TryParse(source, out var sourceId) || sourceId == Guid.Empty))
-        throw new InvalidOperationException("LrSeed:ListeningRevisionId must be a valid revision ID.");
+    var datasetPath = app.Configuration["LrSeed:ReadingDatasetPath"];
+    if (string.IsNullOrWhiteSpace(datasetPath))
+        throw new InvalidOperationException("Provide the local Reading JSON file path in LrSeed:ReadingDatasetPath.");
 
+    Guid? listeningRevisionId = null;
+    var source = app.Configuration["LrSeed:ListeningRevisionId"];
+    if (!string.IsNullOrWhiteSpace(source))
+    {
+        if (!Guid.TryParse(source, out var sourceId) || sourceId == Guid.Empty)
+            throw new InvalidOperationException("LrSeed:ListeningRevisionId must be a valid revision ID.");
+        listeningRevisionId = sourceId;
+    }
+
+    await using var dataset = File.OpenRead(datasetPath);
     await using var scope = app.Services.CreateAsyncScope();
     var services = scope.ServiceProvider;
+    var mediaStore = listeningRevisionId.HasValue ? services.GetRequiredService<IExamMediaStore>() : null;
     var seeder = new LrReadingDataSeeder(services.GetRequiredService<ToeicDbContext>(),
-        services.GetRequiredService<IMinioClient>(), services.GetRequiredService<IExamMediaStore>(),
-        services.GetRequiredService<TimeProvider>());
-    var result = await seeder.SeedAsync(actorId, string.IsNullOrWhiteSpace(source) ? null : Guid.Parse(source),
+        services.GetRequiredService<TimeProvider>(), mediaStore);
+    var result = await seeder.SeedAsync(dataset, actorId, listeningRevisionId,
         app.Lifetime.ApplicationStopping);
     app.Logger.LogInformation("L&R seed completed. Exam published: {ExamPublished}. Practice items created: {PracticeItemsCreated}.",
         result.ExamPublished, result.PracticeItemsCreated);
