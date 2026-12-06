@@ -98,7 +98,7 @@ internal static class LrPracticeMediaResolver
 {
     internal static Task<string?> ResolveAsync(string? value, IExamMediaStore store,
         CancellationToken cancellationToken) =>
-        value?.StartsWith("lr-exercise/", StringComparison.Ordinal) == true
+        value is not null && LrExerciseMediaUrl.IsStorageKey(value)
             ? ResolveStoredMediaAsync(value, store, cancellationToken)
             : Task.FromResult(value);
 
