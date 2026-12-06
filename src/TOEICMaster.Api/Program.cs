@@ -148,13 +148,13 @@ if (runLrReadingSeed)
     await using var dataset = File.OpenRead(datasetPath);
     await using var scope = app.Services.CreateAsyncScope();
     var services = scope.ServiceProvider;
-    var mediaStore = listeningRevisionId.HasValue ? services.GetRequiredService<IExamMediaStore>() : null;
     var seeder = new LrReadingDataSeeder(services.GetRequiredService<ToeicDbContext>(),
-        services.GetRequiredService<TimeProvider>(), mediaStore);
+        services.GetRequiredService<TimeProvider>(), () => services.GetRequiredService<IExamMediaStore>());
     var result = await seeder.SeedAsync(dataset, actorId, listeningRevisionId,
         app.Lifetime.ApplicationStopping);
-    app.Logger.LogInformation("L&R seed completed. Exam published: {ExamPublished}. Practice items created: {PracticeItemsCreated}.",
-        result.ExamPublished, result.PracticeItemsCreated);
+    app.Logger.LogInformation(
+        "L&R seed completed. Exam published: {ExamPublished}. Practice items created: {PracticeItemsCreated}. Existing Practice items illustrated: {PracticeItemsIllustrated}.",
+        result.ExamPublished, result.PracticeItemsCreated, result.PracticeItemsIllustrated);
     return;
 }
 

@@ -8,7 +8,7 @@ namespace TOEICMaster.Infrastructure.Persistence.Seeders;
 public sealed class LrReadingDataSeeder(
     ToeicDbContext db,
     TimeProvider clock,
-    IExamMediaStore? mediaStore = null)
+    Func<IExamMediaStore>? getMediaStore = null)
 {
     public const string ExamCode = "TOEIC-LR-PRACTICE-01";
     private const string ExamTitle = "TOEIC Listening & Reading Practice Test 01";
@@ -19,7 +19,7 @@ public sealed class LrReadingDataSeeder(
         CancellationToken cancellationToken)
     {
         var reading = await JsonSerializer.DeserializeAsync<ReadingDataset>(dataset, JsonOptions, cancellationToken);
-        if (reading is not { Version: 1, Blocks: not null })
+        if (reading is not { Version: 1 or 2, Blocks: not null })
             throw new InvalidDataException("The Reading dataset is missing or uses an unsupported version.");
 
         return await db.Database.CreateExecutionStrategy().ExecuteAsync(async token =>
@@ -65,12 +65,13 @@ public sealed class LrReadingDataSeeder(
                 throw new InvalidOperationException("Select a Listening source revision from a different exam.");
         }
 
+        var illustrations = await RegisterIllustrationsAsync(reading, now, cancellationToken);
         var exam = Exam.Create(ExamCode, ExamTitle, source?.ScoreProfileId ?? Guid.NewGuid(), now);
         var revision = exam.Revisions.Single();
-        var readingByNumber = ApplyReading(revision, reading);
+        var readingByNumber = ApplyReading(revision, reading, illustrations);
 
         var practiceBlocks = revision.Blocks.Where(block => block.Part >= 5).ToList();
-        var mediaKeys = new Dictionary<Guid, string>();
+        var mediaKeys = illustrations.Values.ToDictionary(asset => asset.Id, asset => asset.ObjectKey);
         if (source is not null && existing is null)
         {
             CopyListening(source, revision);
@@ -80,28 +81,117 @@ public sealed class LrReadingDataSeeder(
             if (errors.Count > 0)
                 throw new InvalidDataException("The merged test cannot be published: " + string.Join(" ", errors));
             var listeningBlocks = revision.Blocks.Where(block => block.Part <= 4).ToArray();
-            mediaKeys = await ReadMediaKeysAsync(listeningBlocks, cancellationToken);
+            foreach (var (assetId, key) in await ReadMediaKeysAsync(listeningBlocks, cancellationToken))
+                mediaKeys[assetId] = key;
             practiceBlocks.AddRange(listeningBlocks);
             exam.PublishDraft(revision.Id);
             db.Exams.Add(exam);
         }
+        else if (source is not null && existing?.Published == true && illustrations.Count > 0)
+        {
+            await UpdatePublishedExamIllustrationsAsync(existing.Id, readingByNumber, illustrations, now, cancellationToken);
+        }
 
         var itemCodes = practiceBlocks.Select(block => PracticeCode(block.Key)).ToArray();
-        var existingItems = (await db.LrExerciseBankItems.AsNoTracking()
-                .Where(item => itemCodes.Contains(item.Code)).Select(item => item.Code).ToListAsync(cancellationToken))
-            .ToHashSet(StringComparer.Ordinal);
+        var existingItems = await db.LrExerciseBankItems.Where(item => itemCodes.Contains(item.Code))
+            .ToDictionaryAsync(item => item.Code, cancellationToken);
         var additions = practiceBlocks
-            .Where(block => !existingItems.Contains(PracticeCode(block.Key)))
+            .Where(block => !existingItems.ContainsKey(PracticeCode(block.Key)))
             .Select(block => CreatePracticeItem(block, readingByNumber, mediaKeys, actorId, now))
             .ToArray();
+        var illustrated = 0;
+        foreach (var block in practiceBlocks.Where(block => block.Part >= 6))
+        {
+            if (readingByNumber[block.FirstQuestionNumber].Illustration is not { } illustration ||
+                !existingItems.TryGetValue(PracticeCode(block.Key), out var item) ||
+                !string.IsNullOrWhiteSpace(item.ImageUrl))
+                continue;
+
+            item.UpdateMediaAndStatus(item.AudioUrl, illustration.ObjectKey, item.Status, actorId, now);
+            illustrated++;
+        }
+
         db.LrExerciseBankItems.AddRange(additions);
         await db.SaveChangesAsync(cancellationToken);
 
         return new LrReadingSeedResult(source is not null && existing is null || existing?.Published == true,
-            additions.Length);
+            additions.Length, illustrated);
     }
 
-    private static Dictionary<int, ReadingBlock> ApplyReading(ExamRevision revision, ReadingDataset dataset)
+    private async Task<Dictionary<string, ExamMediaAsset>> RegisterIllustrationsAsync(ReadingDataset dataset,
+        DateTimeOffset now, CancellationToken cancellationToken)
+    {
+        var illustrated = dataset.Blocks.Where(block => block.Illustration is not null).ToArray();
+        if (illustrated.Length == 0)
+            return [];
+        if (dataset.Version != 2 || illustrated.Any(block => block.Part is not (6 or 7) ||
+                string.IsNullOrWhiteSpace(block.Illustration!.AltText) || block.Illustration.AltText.Length > 500 ||
+                block.Illustration.ObjectKey is not { Length: <= 256 } key ||
+                !key.StartsWith("exam-media/seed/toeic-lr/reading/", StringComparison.Ordinal) ||
+                key.Contains("..", StringComparison.Ordinal) || key.Any(char.IsControl)))
+            throw new InvalidDataException("Reading illustrations require a version 2 grouped block, a Reading object key, and alt text.");
+
+        var keys = illustrated.Select(block => block.Illustration!.ObjectKey).Distinct(StringComparer.Ordinal).ToArray();
+        var assets = await db.ExamMediaAssets.AsNoTracking().Where(asset => keys.Contains(asset.ObjectKey))
+            .ToDictionaryAsync(asset => asset.ObjectKey, cancellationToken);
+        var store = GetMediaStore();
+        foreach (var key in keys)
+        {
+            var metadata = await store.GetMetadataAsync(key, cancellationToken);
+            if (metadata is null || metadata.ByteSize <= 0 ||
+                metadata.ContentType is not ("image/jpeg" or "image/png" or "image/webp"))
+                throw new InvalidDataException($"Reading illustration '{key}' is missing or is not a supported image.");
+
+            if (assets.TryGetValue(key, out var asset))
+            {
+                if (asset.Kind != ExamMediaKind.Image)
+                    throw new InvalidDataException($"Reading illustration '{key}' is registered as a different media kind.");
+                continue;
+            }
+
+            var image = ExamMediaAsset.Create(key, metadata.ContentType, now, ExamMediaKind.Image, metadata.ByteSize);
+            db.ExamMediaAssets.Add(image);
+            assets.Add(key, image);
+        }
+
+        return assets;
+    }
+
+    private async Task UpdatePublishedExamIllustrationsAsync(Guid examId,
+        Dictionary<int, ReadingBlock> reading, Dictionary<string, ExamMediaAsset> illustrations,
+        DateTimeOffset now, CancellationToken cancellationToken)
+    {
+        var exam = await db.Exams
+            .Include(item => item.Revisions).ThenInclude(revision => revision.Blocks).ThenInclude(block => block.Questions)
+            .Include(item => item.Revisions).ThenInclude(revision => revision.Blocks).ThenInclude(block => block.ContextBlocks)
+            .AsSplitQuery()
+            .SingleAsync(item => item.Id == examId, cancellationToken);
+        var published = exam.Revisions.SingleOrDefault(revision => revision.Status == ExamRevisionStatus.Published);
+        if (published is null || exam.Revisions.Any(revision => revision.Status == ExamRevisionStatus.Draft))
+            return;
+
+        var missingImages = published.Blocks.Where(block => block.Part >= 6 &&
+            reading[block.FirstQuestionNumber].Illustration is not null &&
+            block.ContextBlocks.All(context => context.Type != ExamContextType.Image)).ToArray();
+        if (missingImages.Length == 0)
+            return;
+
+        var draft = exam.CreateDraftRevision(published.Id, now);
+        foreach (var block in missingImages)
+        {
+            var illustration = reading[block.FirstQuestionNumber].Illustration!;
+            var contexts = block.ContextBlocks.OrderBy(context => context.Ordinal)
+                .Select(context => new ExamContextContent(context.Ordinal, context.Type, context.Text,
+                    context.ImageAssetId, context.AltText, context.ImageRequired)).ToList();
+            contexts.Add(IllustrationContext(contexts.Count + 1, illustration, illustrations));
+            draft.ReplaceContextBlocks(block.Key, contexts);
+        }
+        exam.PublishDraft(draft.Id);
+        db.Set<ExamRevision>().Add(draft);
+    }
+
+    private static Dictionary<int, ReadingBlock> ApplyReading(ExamRevision revision, ReadingDataset dataset,
+        Dictionary<string, ExamMediaAsset> illustrations)
     {
         var expectedBlocks = revision.Blocks.Where(block => block.Part >= 5).ToArray();
         if (dataset.Blocks.Length != expectedBlocks.Length ||
@@ -129,8 +219,11 @@ public sealed class LrReadingDataSeeder(
 
             if (entry.Contexts.Length > 0)
             {
-                revision.ReplaceContextBlocks(block.Key, entry.Contexts.Select((text, index) =>
-                    new ExamContextContent(index + 1, ExamContextType.Text, text, null, null)).ToArray());
+                var contexts = entry.Contexts.Select((text, index) =>
+                    new ExamContextContent(index + 1, ExamContextType.Text, text, null, null)).ToList();
+                if (entry.Illustration is { } illustration)
+                    contexts.Add(IllustrationContext(contexts.Count + 1, illustration, illustrations));
+                revision.ReplaceContextBlocks(block.Key, contexts);
             }
 
             foreach (var question in entry.Questions)
@@ -185,8 +278,7 @@ public sealed class LrReadingDataSeeder(
     private async Task<Dictionary<Guid, string>> ReadMediaKeysAsync(ExamBlock[] blocks,
         CancellationToken cancellationToken)
     {
-        if (mediaStore is null)
-            throw new InvalidOperationException("Configure the exam media store to seed a merged Listening & Reading exam.");
+        var mediaStore = GetMediaStore();
 
         var ids = blocks.SelectMany(block => block.Questions.Select(q => q.ImageAssetId)
                 .Concat(block.ContextBlocks.Select(context => context.ImageAssetId)).Append(block.AudioAssetId))
@@ -204,6 +296,14 @@ public sealed class LrReadingDataSeeder(
 
         return keys;
     }
+
+    private IExamMediaStore GetMediaStore() => getMediaStore?.Invoke() ??
+        throw new InvalidOperationException("Configure the exam media store to seed illustrated Reading or Listening.");
+
+    private static ExamContextContent IllustrationContext(int ordinal, ReadingIllustration illustration,
+        Dictionary<string, ExamMediaAsset> illustrations) =>
+        new(ordinal, ExamContextType.Image, null, illustrations[illustration.ObjectKey].Id,
+            illustration.AltText, ImageRequired: true);
 
     private static string PracticeCode(string blockKey) => $"LR01-PRACTICE-{blockKey}";
 
@@ -235,10 +335,12 @@ public sealed class LrReadingDataSeeder(
     private sealed record ReadingDataset(int Version, ReadingBlock[] Blocks);
 
     private sealed record ReadingBlock(int Part, int FirstQuestionNumber, string Topic, string[] Contexts,
-        ReadingQuestion[] Questions);
+        ReadingQuestion[] Questions, ReadingIllustration? Illustration);
+
+    private sealed record ReadingIllustration(string ObjectKey, string AltText);
 
     private sealed record ReadingQuestion(int Number, string Stem, string[] Options, string CorrectKey,
         string? Translation, string Explanation);
 }
 
-public sealed record LrReadingSeedResult(bool ExamPublished, int PracticeItemsCreated);
+public sealed record LrReadingSeedResult(bool ExamPublished, int PracticeItemsCreated, int PracticeItemsIllustrated);
