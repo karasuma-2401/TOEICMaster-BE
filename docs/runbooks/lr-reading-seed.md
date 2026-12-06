@@ -31,3 +31,21 @@ A successful merge publishes the 200-question exam as `TOEIC-LR-PRACTICE-01` and
 | 6, Q143–146 | Library reading room | `exam-media/seed/toeic-lr/reading/v2/library-q143.png` |
 | 7, Q153–154 | Hotel lobby | `exam-media/seed/toeic-lr/reading/v2/hotel-q153.png` |
 | 7, Q176–180 | Conference room | `exam-media/seed/toeic-lr/reading/v2/conference-q176.png` |
+
+## Collins Reading Practice
+
+The shared Drive folder `Listening & Reading tests` contains `Collins-Reading-Practice-seed.zip`. Extract `collins-reading-practice.json` from that bundle. The original passage images are already in the `exam-media` bucket on Cloudflare R2 under `exam-media/seed/toeic-lr/reading/collins-adapt-01/`.
+
+Validate the dataset locally before importing it.
+
+```powershell
+python scripts/seed-collins-reading-practice.py --dataset "C:/path/to/collins-reading-practice.json"
+```
+
+Set `TOEICMASTER_ADMIN_TOKEN` in the process environment to a valid admin JWT. Run the command against a backend configured for the bucket above.
+
+```powershell
+python scripts/seed-collins-reading-practice.py --dataset "C:/path/to/collins-reading-practice.json" --api-base "https://api.example.com" --apply
+```
+
+This workflow creates 49 standalone Practice items with 100 questions. The API stores their R2 object keys and resolves them to signed URLs for learners. Existing item codes are skipped. Add `--draft` to create draft items for review. Listening and exam revisions are handled separately.
