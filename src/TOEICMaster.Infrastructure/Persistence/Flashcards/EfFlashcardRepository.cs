@@ -88,45 +88,23 @@ public sealed class EfFlashcardRepository(ToeicDbContext dbContext) : IFlashcard
         return Task.CompletedTask;
     }
 
-    public async Task<bool> DeleteOwnedDeckAsync(
-        Guid userId,
-        Guid deckId,
-        CancellationToken cancellationToken)
-    {
-        var deleted = await dbContext.FlashcardDecks
-            .Where(deck => deck.Id == deckId && deck.OwnerUserId == userId)
-            .ExecuteDeleteAsync(cancellationToken);
-        return deleted > 0;
-    }
+    public Task<bool> DeleteOwnedDeckAsync(Guid userId, Guid deckId, CancellationToken cancellationToken) =>
+        MutateOwnedDeckAsync(userId, deckId, deck =>
+        {
+            dbContext.FlashcardDecks.Remove(deck);
+            return true;
+        }, cancellationToken);
 
-    public async Task<FlashcardDeckAddCardResult?> AddCardToOwnedDeckAsync(
+    public Task<FlashcardDeckAddCardResult?> AddCardToOwnedDeckAsync(
         Guid userId,
         Guid deckId,
         FlashcardCardInput input,
         DateTimeOffset nowUtc,
-        CancellationToken cancellationToken)
-    {
-        var lockKey = ComputeDeckLockKey(deckId);
-        var executionStrategy = dbContext.Database.CreateExecutionStrategy();
-        return await executionStrategy.ExecuteAsync(async retryToken =>
+        CancellationToken cancellationToken) =>
+        MutateOwnedDeckAsync<FlashcardDeckAddCardResult?>(userId, deckId, deck =>
         {
-            await using var transaction = await dbContext.Database.BeginTransactionAsync(retryToken);
-            await dbContext.Database.ExecuteSqlInterpolatedAsync(
-                $"SELECT pg_advisory_xact_lock({lockKey})", retryToken);
-
-            var deck = await dbContext.FlashcardDecks
-                .Include(d => d.Cards)
-                .FirstOrDefaultAsync(d => d.Id == deckId && d.OwnerUserId == userId, retryToken);
-
-            if (deck is null)
-            {
-                await transaction.RollbackAsync(retryToken);
-                return null;
-            }
-
             if (deck.Cards.Count >= FlashcardDeck.MaxCardsPerDeck)
             {
-                await transaction.RollbackAsync(retryToken);
                 throw new ValidationException([
                     new ValidationFailure(
                         "Cards",
@@ -136,10 +114,53 @@ public sealed class EfFlashcardRepository(ToeicDbContext dbContext) : IFlashcard
 
             var card = deck.AddCard(input, nowUtc);
             dbContext.FlashcardCards.Add(card);
-            await dbContext.SaveChangesAsync(retryToken);
-            await transaction.CommitAsync(retryToken);
-
             return new FlashcardDeckAddCardResult(deck.Slug, card);
+        }, cancellationToken);
+
+    public Task<FlashcardDeck?> EditOwnedDeckAsync(
+        Guid userId, Guid deckId, string title, string? description, DateTimeOffset nowUtc, CancellationToken cancellationToken) =>
+        MutateOwnedDeckAsync<FlashcardDeck?>(userId, deckId, deck =>
+        {
+            deck.EditDetails(title, description, nowUtc);
+            return deck;
+        }, cancellationToken);
+
+    public Task<FlashcardCard?> EditOwnedCardAsync(
+        Guid userId, Guid deckId, Guid cardId, FlashcardCardInput input, DateTimeOffset nowUtc, CancellationToken cancellationToken) =>
+        MutateOwnedDeckAsync(userId, deckId, deck => deck.EditCard(cardId, input, nowUtc), cancellationToken);
+
+    public Task<bool> DeleteOwnedCardAsync(
+        Guid userId, Guid deckId, Guid cardId, DateTimeOffset nowUtc, CancellationToken cancellationToken) =>
+        MutateOwnedDeckAsync(userId, deckId, deck => deck.RemoveCard(cardId, nowUtc), cancellationToken);
+
+    private Task<TResult> MutateOwnedDeckAsync<TResult>(
+        Guid userId, Guid deckId, Func<FlashcardDeck, TResult> mutate, CancellationToken cancellationToken)
+    {
+        var lockKey = ComputeDeckLockKey(deckId);
+        var executionStrategy = dbContext.Database.CreateExecutionStrategy();
+        return executionStrategy.ExecuteAsync(async retryToken =>
+        {
+            await using var transaction = await dbContext.Database.BeginTransactionAsync(retryToken);
+            try
+            {
+                await dbContext.Database.ExecuteSqlInterpolatedAsync(
+                    $"SELECT pg_advisory_xact_lock({lockKey})", retryToken);
+                var deck = await dbContext.FlashcardDecks
+                    .Include(item => item.Cards)
+                    .SingleOrDefaultAsync(item => item.Id == deckId && item.OwnerUserId == userId, retryToken);
+                if (deck is null)
+                    return default!;
+
+                var result = mutate(deck);
+                await dbContext.SaveChangesAsync(retryToken);
+                await transaction.CommitAsync(retryToken);
+                return result;
+            }
+            catch
+            {
+                dbContext.ChangeTracker.Clear();
+                throw;
+            }
         }, cancellationToken);
     }
 

@@ -92,6 +92,67 @@ public sealed class FlashcardsController(ISender sender) : ControllerBase
         return deleted ? NoContent() : NotFound();
     }
 
+    [HttpPut("decks/{deckId:guid}")]
+    [Authorize]
+    [ProducesResponseType<FlashcardDeckDto>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<ActionResult<FlashcardDeckDto>> EditDeck(
+        Guid deckId,
+        [FromBody] EditFlashcardDeckRequest request,
+        CancellationToken cancellationToken)
+    {
+        var userId = TryGetUserId();
+        if (!userId.HasValue)
+            return Unauthorized();
+
+        var result = await sender.Send(
+            new EditFlashcardDeckCommand(userId.Value, deckId, request), cancellationToken);
+        return result is null ? NotFound() : Ok(result);
+    }
+
+    [HttpPut("decks/{deckId:guid}/cards/{cardId:guid}")]
+    [Authorize]
+    [ProducesResponseType<FlashcardCardDto>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<ActionResult<FlashcardCardDto>> EditCard(
+        Guid deckId,
+        Guid cardId,
+        [FromBody] CreateFlashcardCardRequest request,
+        CancellationToken cancellationToken)
+    {
+        var userId = TryGetUserId();
+        if (!userId.HasValue)
+            return Unauthorized();
+
+        var result = await sender.Send(
+            new EditFlashcardCardCommand(userId.Value, deckId, cardId, request), cancellationToken);
+        return result is null ? NotFound() : Ok(result);
+    }
+
+    [HttpDelete("decks/{deckId:guid}/cards/{cardId:guid}")]
+    [Authorize]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> DeleteCard(
+        Guid deckId,
+        Guid cardId,
+        CancellationToken cancellationToken)
+    {
+        var userId = TryGetUserId();
+        if (!userId.HasValue)
+            return Unauthorized();
+
+        var result = await sender.Send(
+            new DeleteFlashcardCardCommand(userId.Value, deckId, cardId), cancellationToken);
+        return result ? NoContent() : NotFound();
+    }
+
     [HttpPut("cards/{cardId:guid}/progress")]
     [Authorize]
     [ProducesResponseType<CardProgressDto>(StatusCodes.Status200OK)]
