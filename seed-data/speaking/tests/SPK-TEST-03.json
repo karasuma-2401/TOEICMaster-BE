@@ -1,0 +1,93 @@
+{
+  "code": "SPK-TEST-03",
+  "title": "TOEIC Speaking Practice Test 03",
+  "description": "Đề luyện thi TOEIC Speaking số 03 theo cấu trúc ETS: 11 câu, 5 Part. Chủ đề: tin kinh doanh, khách sạn, công trường, quán cà phê, mua sắm trực tuyến, hồ sơ ứng viên, phẩm chất quản lý.",
+  "contentMode": "DIRECT",
+  "questions": [
+    {
+      "part": 1,
+      "sequenceNumber": 1,
+      "content": {
+        "passage": "In business news today, Harmon Electronics announced that it will open a new research center in Westfield next spring. The center will focus on batteries, solar panels, and other clean energy products. According to the company, the project will create more than three hundred local jobs over the next two years. Harmon's chief executive, Ms. Diana Moore, said the new location was chosen because of its excellent universities and transportation network.",
+        "rubricNotes": "Đọc như bản tin: tốc độ đều, rõ ràng. Phát âm số 'three hundred' và tên riêng Harmon Electronics, Westfield, Diana Moore. Liệt kê 'batteries, solar panels, and other clean energy products' lên-lên-xuống. Nhấn trọng âm: electronics, research, transportation.",
+        "modelAnswer": "Đọc giọng phát thanh viên tin tức, nghiêm túc. Ngắt nghỉ sau 'In business news today', sau 'According to the company', và quanh cụm đồng vị 'Harmon's chief executive, Ms. Diana Moore,'. Nhấn vào 'new research center', 'clean energy', 'three hundred local jobs'."
+      }
+    },
+    {
+      "part": 1,
+      "sequenceNumber": 2,
+      "content": {
+        "passage": "Thank you for staying at the Lakeview Hotel. Breakfast is served every morning from six thirty to ten o'clock in the Garden Restaurant on the ground floor. Guests can also use the swimming pool, the fitness room, and the business lounge free of charge. If you would like a late checkout, please contact the front desk by nine a.m. on the day of your departure. We hope you have a pleasant and relaxing stay with us.",
+        "rubricNotes": "Đọc giờ chính xác: 'six thirty', 'ten o'clock', 'nine a.m.'. Liệt kê 'the swimming pool, the fitness room, and the business lounge' lên-lên-xuống. Ngắt hơi trước 'please contact the front desk'. Âm cuối: guests, served, relaxing.",
+        "modelAnswer": "Đọc với giọng lịch sự, ấm áp của nhân viên khách sạn. Ngắt nghỉ sau 'every morning', sau mỗi tiện ích trong danh sách, và sau 'late checkout'. Nhấn vào 'Garden Restaurant', 'free of charge', 'by nine a.m.'."
+      }
+    },
+    {
+      "part": 2,
+      "sequenceNumber": 1,
+      "content": {
+        "imageFile": "images/SPK-T03-P2-01.jpg",
+        "imageAlt": "At a work site surrounded by pine trees, a yellow excavator is tearing down a two-story wooden building. Two workers in hard hats and bright safety vests stand among broken wood and debris behind red warning tape.",
+        "rubricNotes": "Bối cảnh: công trường phá dỡ. Mô tả máy móc (excavator) và hành động (tearing down, knocking down). Mô tả công nhân: hard hats, safety vests, standing, watching. Dùng vị trí: on the left, in the foreground, in the background.",
+        "modelAnswer": "This picture shows a construction site where an old building is being torn down. On the left, there is a large yellow excavator, and its arm is pulling down part of a two-story wooden building. A lot of broken wood and metal is lying on the ground. In the foreground, two workers are standing near the pile of debris. Both of them are wearing hard hats and bright orange and yellow safety vests, and they seem to be watching the excavator carefully. There is some red tape on the ground to keep people away from the dangerous area. In the background, I can see tall pine trees and a cloudy sky. It looks like the workers are clearing the land to build something new."
+      }
+    },
+    {
+      "part": 2,
+      "sequenceNumber": 2,
+      "content": {
+        "imageFile": "images/SPK-T03-P2-02.jpg",
+        "imageAlt": "A woman in a black and white striped top stands behind a small coffee counter, pressing ground coffee into a metal holder next to a copper coffee grinder. Cups, glasses and a printed price sign are on the counter.",
+        "rubricNotes": "Nhân vật chính: người pha chế, trang phục, hành động (pressing coffee, preparing espresso). Đồ vật: coffee grinder, cups, price sign. Suy đoán bối cảnh: quán cà phê nhỏ ven đường. Tránh chỉ liệt kê, cần câu nối mạch lạc.",
+        "modelAnswer": "This picture was taken at a small coffee shop. The main person in the picture is a woman who is standing behind the counter. She has her hair tied back, and she is wearing a black and white striped top. She is pressing ground coffee into a metal holder, so I think she is preparing an espresso for a customer. Next to her, there is a large copper coffee grinder. On the right side of the counter, there are some cups and glasses, and a small sign that shows the prices of hot and iced coffee. In the background, there are some motorbikes and decorations on the wall. The shop looks small but busy, and the woman seems very skilled at her job."
+      }
+    },
+    {
+      "part": 3,
+      "sequenceNumber": 1,
+      "content": {
+        "context": "Imagine that a market research company is preparing a report about shopping habits. You have agreed to participate in a telephone interview about shopping online.",
+        "questions": [
+          "When was the last time you bought something online, and what did you buy?",
+          "Do you usually read customer reviews before you buy a product online? Why?",
+          "What are the disadvantages of shopping online compared to shopping in a store?"
+        ],
+        "rubricNotes": "Câu 5: thời điểm cụ thể + món hàng (dùng thì quá khứ đơn). Câu 6: có/không + lý do. Câu 7 (30 giây): ít nhất 2 bất lợi (không thử được hàng, giao hàng chậm, đổi trả khó, chất lượng không như ảnh) có giải thích.",
+        "modelAnswer": "1) The last time I bought something online was last weekend. I ordered a pair of running shoes from a sports website. 2) Yes, I always read customer reviews first, because they tell me whether the product is really good quality. 3) I think shopping online has a few disadvantages. First, you cannot touch or try the product, so clothes and shoes sometimes don't fit well. Second, returning a product can take a long time and cost extra money. Finally, the product sometimes looks different from the photo on the website. In a store, you can check everything before you pay."
+      }
+    },
+    {
+      "part": 4,
+      "sequenceNumber": 1,
+      "content": {
+        "documentTitle": "Candidate Profile · Michael Tran · Applying for: Marketing Team Leader",
+        "documentRows": [
+          { "label": "Education", "value": "B.A. in Business Administration, Riverside University (2018)" },
+          { "label": "2018 - 2021", "value": "Marketing Assistant, Blue Ocean Travel" },
+          { "label": "2021 - present", "value": "Senior Marketing Specialist, Nova Foods Co." },
+          { "label": "Achievement", "value": "Led a social media campaign that increased online sales by 35%" },
+          { "label": "Skills", "value": "Market analysis, team management, video editing" },
+          { "label": "Languages", "value": "English (fluent), Japanese (intermediate)" },
+          { "label": "Interview", "value": "Friday, June 12 · 2:00 p.m. · Conference Room C" }
+        ],
+        "callerIntro": "Hi, this is Karen from the marketing department. I'm going to interview Michael Tran on Friday, but I left his profile in the office. Could you help me with some information?",
+        "questions": [
+          "Where did Michael go to university, and what did he study?",
+          "I heard that the interview will be held on Friday morning. Is that right?",
+          "Could you tell me about Michael's work experience?"
+        ],
+        "rubricNotes": "Câu 8: trường + ngành + năm tốt nghiệp. Câu 9: đính chính — phỏng vấn lúc 2 giờ chiều, Phòng họp C. Câu 10: tóm tắt 2 công việc theo thời gian, có thể thêm thành tích tăng doanh số 35%.",
+        "modelAnswer": "1) Michael graduated from Riverside University in 2018 with a bachelor's degree in Business Administration. 2) Actually, the interview is not in the morning. It is on Friday, June 12th, at 2 p.m. in Conference Room C. 3) Sure. Michael has two main jobs on his profile. From 2018 to 2021, he worked as a marketing assistant at Blue Ocean Travel. Since 2021, he has been a senior marketing specialist at Nova Foods Company. In that job, he led a social media campaign that increased online sales by 35 percent."
+      }
+    },
+    {
+      "part": 5,
+      "sequenceNumber": 1,
+      "content": {
+        "prompt": "In your opinion, what is the most important quality of a good manager? Choose one of the following: good communication skills, the ability to make quick decisions, or honesty. Give specific reasons and examples to support your answer.",
+        "rubricNotes": "Chọn một phương án rõ ràng ngay câu đầu. Giải thích vì sao phương án đó quan trọng hơn hai phương án còn lại. Có ví dụ thực tế (quản lý từng gặp). Mạch lạc: First / Second / For example / In conclusion.",
+        "modelAnswer": "In my opinion, the most important quality of a good manager is good communication skills. First, a manager has to explain goals and tasks clearly. If employees do not understand what they need to do, the whole team wastes time and makes mistakes. Second, a manager who communicates well also listens to employees. For example, my former manager held a short meeting every Monday where everyone could share their problems. Because of that, small issues were solved before they became serious, and we all felt respected. Quick decisions and honesty are also important, but without good communication, even a good decision cannot be carried out well. Therefore, I believe communication is the key quality of a good manager."
+      }
+    }
+  ]
+}
