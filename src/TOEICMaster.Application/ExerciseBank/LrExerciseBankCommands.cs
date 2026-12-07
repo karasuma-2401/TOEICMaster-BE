@@ -83,13 +83,17 @@ public sealed class LrExerciseItemInputValidator : AbstractValidator<LrExerciseI
 
 internal static class LrExerciseMediaUrl
 {
+    internal static bool IsStorageKey(string value) =>
+        value.StartsWith("lr-exercise/", StringComparison.Ordinal) ||
+        value.StartsWith("exam-media/", StringComparison.Ordinal);
+
     internal static bool IsValid(string? value)
     {
         if (value is null || value.Length == 0)
             return true;
         if (value.Any(char.IsControl))
             return false;
-        if (string.IsNullOrWhiteSpace(value) || value.StartsWith("lr-exercise/", StringComparison.Ordinal))
+        if (string.IsNullOrWhiteSpace(value) || IsStorageKey(value))
             return true;
         if (value.StartsWith("/", StringComparison.Ordinal))
             return !value.StartsWith("//", StringComparison.Ordinal) &&

@@ -329,6 +329,18 @@ public sealed class MediatorPipelineTests
         public Task<FlashcardDeckAddCardResult?> AddCardToOwnedDeckAsync(
             Guid userId, Guid deckId, FlashcardCardInput input, DateTimeOffset nowUtc, CancellationToken cancellationToken) =>
             Task.FromResult<FlashcardDeckAddCardResult?>(null);
+        public Task<FlashcardDeck?> EditOwnedDeckAsync(
+            Guid userId, Guid deckId, string title, string? description, DateTimeOffset nowUtc, CancellationToken cancellationToken) =>
+            throw new NotSupportedException();
+
+        public Task<FlashcardCard?> EditOwnedCardAsync(
+            Guid userId, Guid deckId, Guid cardId, FlashcardCardInput input, DateTimeOffset nowUtc, CancellationToken cancellationToken) =>
+            throw new NotSupportedException();
+
+        public Task<bool> DeleteOwnedCardAsync(
+            Guid userId, Guid deckId, Guid cardId, DateTimeOffset nowUtc, CancellationToken cancellationToken) =>
+            throw new NotSupportedException();
+
         public Task<UserFlashcardProgress?> UpsertProgressAtomicAsync(
             Guid userId, Guid cardId, string status, bool starred, DateTimeOffset nowUtc, CancellationToken cancellationToken) =>
             Task.FromResult<UserFlashcardProgress?>(UserFlashcardProgress.Create(userId, cardId, status, starred, nowUtc));

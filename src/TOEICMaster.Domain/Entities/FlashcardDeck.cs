@@ -215,6 +215,46 @@ public sealed class FlashcardDeck
         return card;
     }
 
+    public void EditDetails(string title, string? description, DateTimeOffset nowUtc)
+    {
+        if (!IsCustom)
+            throw new InvalidOperationException("Cannot edit a built-in flashcard deck.");
+
+        ArgumentException.ThrowIfNullOrWhiteSpace(title);
+        Title = title.Trim();
+        Description = description?.Trim() ?? string.Empty;
+        UpdatedAtUtc = nowUtc;
+    }
+
+    public FlashcardCard? EditCard(Guid cardId, FlashcardCardInput input, DateTimeOffset nowUtc)
+    {
+        if (!IsCustom)
+            throw new InvalidOperationException("Cannot edit a card in a built-in flashcard deck.");
+
+        var card = _cards.Find(item => item.Id == cardId);
+        if (card is null)
+            return null;
+
+        card.Apply(input);
+        UpdatedAtUtc = nowUtc;
+        return card;
+    }
+
+    public bool RemoveCard(Guid cardId, DateTimeOffset nowUtc)
+    {
+        if (!IsCustom)
+            throw new InvalidOperationException("Cannot remove a card from a built-in flashcard deck.");
+
+        var card = _cards.Find(item => item.Id == cardId);
+        if (card is null)
+            return false;
+
+        _cards.Remove(card);
+        EstimatedMinutes = Math.Max(2, (int)Math.Ceiling(_cards.Count * 0.8));
+        UpdatedAtUtc = nowUtc;
+        return true;
+    }
+
     public static string Slugify(string value)
     {
         var normalized = value.Normalize(NormalizationForm.FormD);
@@ -265,34 +305,6 @@ public sealed class FlashcardCard
     {
     }
 
-    private FlashcardCard(
-        Guid id,
-        Guid deckId,
-        int ordinal,
-        string term,
-        string phonetic,
-        string partOfSpeech,
-        string meaningVi,
-        string exampleEn,
-        string exampleVi,
-        string collocationsSerialized,
-        string toeicPart,
-        string level)
-    {
-        Id = id;
-        DeckId = deckId;
-        Ordinal = ordinal;
-        Term = term;
-        Phonetic = phonetic;
-        PartOfSpeech = partOfSpeech;
-        MeaningVi = meaningVi;
-        ExampleEn = exampleEn;
-        ExampleVi = exampleVi;
-        CollocationsSerialized = collocationsSerialized;
-        ToeicPart = toeicPart;
-        Level = level;
-    }
-
     public Guid Id { get; private set; }
     public Guid DeckId { get; private set; }
     public int Ordinal { get; private set; }
@@ -315,6 +327,13 @@ public sealed class FlashcardCard
     {
         ArgumentOutOfRangeException.ThrowIfEqual(id, Guid.Empty);
         ArgumentOutOfRangeException.ThrowIfEqual(deckId, Guid.Empty);
+        var card = new FlashcardCard { Id = id, DeckId = deckId, Ordinal = ordinal };
+        card.Apply(input);
+        return card;
+    }
+
+    internal void Apply(FlashcardCardInput input)
+    {
         ArgumentException.ThrowIfNullOrWhiteSpace(input.Term);
         ArgumentException.ThrowIfNullOrWhiteSpace(input.MeaningVi);
 
@@ -330,19 +349,15 @@ public sealed class FlashcardCard
                 .Where(item => !string.IsNullOrWhiteSpace(item))
                 .Select(item => item.Trim().Replace("|", string.Empty)));
 
-        return new FlashcardCard(
-            id,
-            deckId,
-            ordinal,
-            input.Term.Trim(),
-            input.Phonetic?.Trim() ?? string.Empty,
-            string.IsNullOrWhiteSpace(input.PartOfSpeech) ? "noun" : input.PartOfSpeech.Trim(),
-            input.MeaningVi.Trim(),
-            input.ExampleEn?.Trim() ?? string.Empty,
-            input.ExampleVi?.Trim() ?? string.Empty,
-            collocations,
-            string.IsNullOrWhiteSpace(input.ToeicPart) ? "Personal vocabulary" : input.ToeicPart.Trim(),
-            level);
+        Term = input.Term.Trim();
+        Phonetic = input.Phonetic?.Trim() ?? string.Empty;
+        PartOfSpeech = string.IsNullOrWhiteSpace(input.PartOfSpeech) ? "noun" : input.PartOfSpeech.Trim();
+        MeaningVi = input.MeaningVi.Trim();
+        ExampleEn = input.ExampleEn?.Trim() ?? string.Empty;
+        ExampleVi = input.ExampleVi?.Trim() ?? string.Empty;
+        CollocationsSerialized = collocations;
+        ToeicPart = string.IsNullOrWhiteSpace(input.ToeicPart) ? "Personal vocabulary" : input.ToeicPart.Trim();
+        Level = level;
     }
 }
 

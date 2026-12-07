@@ -57,6 +57,8 @@ public sealed record CreateFlashcardDeckRequest(
     string? Description,
     IReadOnlyList<CreateFlashcardCardRequest> Cards);
 
+public sealed record EditFlashcardDeckRequest(string Title, string? Description);
+
 public sealed record UpsertFlashcardProgressRequest(
     string Status,
     bool Starred);
