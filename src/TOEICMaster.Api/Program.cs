@@ -14,14 +14,16 @@ using TOEICMaster.Infrastructure.Persistence.Seeders;
 var runAdminSeed = args.Any(argument => argument.Equals("--seed-admin", StringComparison.OrdinalIgnoreCase));
 var runFlashcardSeed = args.Any(argument => argument.Equals("--seed-flashcards", StringComparison.OrdinalIgnoreCase));
 var runLrReadingSeed = args.Any(argument => argument.Equals("--seed-lr-reading", StringComparison.OrdinalIgnoreCase));
+var runLrListeningSeed = args.Any(argument => argument.Equals("--seed-lr-listening", StringComparison.OrdinalIgnoreCase));
 var configurationArgs = args.Where(argument =>
     !argument.Equals("--seed-admin", StringComparison.OrdinalIgnoreCase) &&
     !argument.Equals("--seed-flashcards", StringComparison.OrdinalIgnoreCase) &&
-    !argument.Equals("--seed-lr-reading", StringComparison.OrdinalIgnoreCase))
+    !argument.Equals("--seed-lr-reading", StringComparison.OrdinalIgnoreCase) &&
+    !argument.Equals("--seed-lr-listening", StringComparison.OrdinalIgnoreCase))
     .ToArray();
 var builder = WebApplication.CreateBuilder(configurationArgs);
 var dotEnvPath = Environment.GetEnvironmentVariable("TOEICMASTER_SEED_ENV_FILE") is { Length: > 0 } seedEnvFile
-    && runLrReadingSeed
+    && (runLrReadingSeed || runLrListeningSeed || runAdminSeed)
     ? seedEnvFile
     : DotEnvConfiguration.FindFile(Directory.GetCurrentDirectory(), builder.Environment.ContentRootPath);
 if (dotEnvPath is not null)
@@ -67,7 +69,7 @@ builder.Services.AddCors(options => options.AddPolicy("Frontend", policy =>
 }));
 
 var app = builder.Build();
-if (app.Environment.IsDevelopment() && !runAdminSeed && !runFlashcardSeed && !runLrReadingSeed
+if (app.Environment.IsDevelopment() && !runAdminSeed && !runFlashcardSeed && !runLrReadingSeed && !runLrListeningSeed
     && !app.Configuration.GetValue<bool>("Startup:SkipSeeders"))
 {
     using var scope = app.Services.CreateScope();
@@ -155,6 +157,37 @@ if (runLrReadingSeed)
     app.Logger.LogInformation(
         "L&R seed completed. Exam published: {ExamPublished}. Practice items created: {PracticeItemsCreated}. Existing Practice items illustrated: {PracticeItemsIllustrated}.",
         result.ExamPublished, result.PracticeItemsCreated, result.PracticeItemsIllustrated);
+    return;
+}
+
+if (runLrListeningSeed)
+{
+    var bundleDir = Environment.GetEnvironmentVariable("TOEICMASTER_LR_LISTENING_BUNDLE_DIR");
+    if (string.IsNullOrWhiteSpace(bundleDir))
+        bundleDir = app.Configuration["LrSeed:ListeningBundleDir"];
+    if (string.IsNullOrWhiteSpace(bundleDir))
+        throw new InvalidOperationException(
+            "Provide the Listening seed bundle directory via TOEICMASTER_LR_LISTENING_BUNDLE_DIR or LrSeed:ListeningBundleDir.");
+
+    Guid? actorId = null;
+    var actorRaw = app.Configuration["LrSeed:ActorUserId"];
+    if (!string.IsNullOrWhiteSpace(actorRaw))
+    {
+        if (!Guid.TryParse(actorRaw, out var parsedActor) || parsedActor == Guid.Empty)
+            throw new InvalidOperationException("LrSeed:ActorUserId must be a valid non-empty GUID.");
+        actorId = parsedActor;
+    }
+
+    await using var scope = app.Services.CreateAsyncScope();
+    var services = scope.ServiceProvider;
+    var seeder = new LrListeningDataSeeder(
+        services.GetRequiredService<ToeicDbContext>(),
+        services.GetRequiredService<TimeProvider>(),
+        () => services.GetRequiredService<IExamMediaStore>());
+    var result = await seeder.SeedAsync(bundleDir, actorId, app.Lifetime.ApplicationStopping);
+    app.Logger.LogInformation(
+        "L&R Listening seed completed. ScoreProfileCreated: {ScoreProfileCreated}, MediaAssetsCreated: {MediaAssetsCreated}, ExamsPublished: {ExamsPublished}, PracticeItemsCreated: {PracticeItemsCreated}.",
+        result.ScoreProfileCreated, result.MediaAssetsCreated, result.ExamsPublished, result.PracticeItemsCreated);
     return;
 }
 
