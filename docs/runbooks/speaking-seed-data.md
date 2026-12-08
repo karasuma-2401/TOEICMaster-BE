@@ -47,7 +47,12 @@ python3 scripts/seed-speaking-data.py --base-url http://localhost:5287 --publish
 
 - `--image-asset-map` records the uploaded asset ids outside the repository, so a re-run reuses them. Never commit that file: the ids only exist in one environment.
 - `--only tests` or `--only bank` limits the run to one dataset.
-- Re-running is safe. Existing codes are skipped; an existing Draft test is published when `--publish` is given.
+- Re-running is safe, and it creates or updates, never deletes:
+  - a missing code is created;
+  - an existing code keeps its data, except Part 2 images. The script compares the stored image with the file in `seed-data/speaking/images` by SHA-256. If they differ, it uploads the file and attaches it to the practice exercise or Draft test.
+  - a Published test cannot be edited (rule I1). The script prints a `WARNING` and lists it at the end; it is left unchanged.
+  - an existing Draft test is published when `--publish` is given.
+- `--image-asset-map` entries are reused only while the stored image still matches the file.
 
 ## 4. Verify
 
