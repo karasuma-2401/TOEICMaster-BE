@@ -38,3 +38,4 @@ No passage, question, prompt or image is repeated across the tests, the practice
 - **Text:** original content written in the TOEIC Speaking format. Nothing is copied from ETS tests or prep books. People and companies are fictional.
 - **Images:** Wikimedia Commons, CC0, Public domain, CC BY or CC BY-SA only.
   - **CC BY / CC BY-SA images require attribution when shown publicly.** The details are in `images/ATTRIBUTION.csv`.
+  - All pictures were converted to grayscale, like the pictures in the real TOEIC Speaking test. The change is recorded in the `changes` column, as CC BY / CC BY-SA require.
