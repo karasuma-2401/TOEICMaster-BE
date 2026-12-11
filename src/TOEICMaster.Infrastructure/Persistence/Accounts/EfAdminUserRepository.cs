@@ -115,7 +115,7 @@ public sealed class EfAdminUserRepository(ToeicDbContext dbContext) : IAdminUser
                 await dbContext.SaveChangesAsync(cancellationToken);
             }
             catch (DbUpdateException exception) when (exception.InnerException is PostgresException
-            { SqlState: PostgresErrorCodes.ForeignKeyViolation })
+            { SqlState: PostgresErrorCodes.ForeignKeyViolation or PostgresErrorCodes.RestrictViolation })
             {
                 dbContext.ChangeTracker.Clear();
                 await transaction.RollbackAsync(cancellationToken);
