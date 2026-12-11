@@ -11,7 +11,8 @@ COPY src ./src
 RUN dotnet publish src/TOEICMaster.Api/TOEICMaster.Api.csproj -c Release --no-restore -o /app/publish /p:UseAppHost=false
 
 FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS runtime
-RUN apt-get update && apt-get install -y --no-install-recommends ffmpeg && rm -rf /var/lib/apt/lists/*
+# Refresh glibc security fixes when the .NET base image still contains an older Ubuntu package.
+RUN apt-get update && apt-get install -y --no-install-recommends ffmpeg libc-bin libc6 && rm -rf /var/lib/apt/lists/*
 WORKDIR /app
 ENV ASPNETCORE_HTTP_PORTS=8080 ASPNETCORE_ENVIRONMENT=Production
 COPY --from=build /app/publish .
