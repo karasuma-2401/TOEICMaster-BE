@@ -109,6 +109,17 @@ public sealed class LrExerciseBankItem
         Version++;
     }
 
+    public void UpdateSharedContext(string context, Guid actorUserId, DateTimeOffset now)
+    {
+        ArgumentOutOfRangeException.ThrowIfEqual(actorUserId, Guid.Empty);
+        if (Kind != LrExerciseItemKind.Group || string.IsNullOrWhiteSpace(context) || context.Trim().Length > 12_000)
+            throw new ArgumentException("A grouped item requires shared context of at most 12000 characters.", nameof(context));
+        Context = context.Trim();
+        UpdatedByUserId = actorUserId;
+        UpdatedAtUtc = now;
+        Version++;
+    }
+
     private static void Validate(LrExercisePart part, string code, string topic, LrExerciseStatus status,
         string? context, string? audioUrl, string? imageUrl,
         IReadOnlyCollection<LrExerciseBankQuestionInput> questions)
