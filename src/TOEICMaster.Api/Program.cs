@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using System.Text.Json.Serialization;
+using MediatR;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Scalar.AspNetCore;
 using TOEICMaster.Api.Configuration;
@@ -7,6 +8,7 @@ using TOEICMaster.Api.ExceptionHandling;
 using TOEICMaster.Application;
 using TOEICMaster.Application.Common.Interfaces;
 using TOEICMaster.Application.Exams;
+using TOEICMaster.Application.Writing.Admin;
 using TOEICMaster.Infrastructure;
 using TOEICMaster.Infrastructure.Persistence;
 using TOEICMaster.Infrastructure.Persistence.Seeders;
@@ -15,15 +17,17 @@ var runAdminSeed = args.Any(argument => argument.Equals("--seed-admin", StringCo
 var runFlashcardSeed = args.Any(argument => argument.Equals("--seed-flashcards", StringComparison.OrdinalIgnoreCase));
 var runLrReadingSeed = args.Any(argument => argument.Equals("--seed-lr-reading", StringComparison.OrdinalIgnoreCase));
 var runLrListeningSeed = args.Any(argument => argument.Equals("--seed-lr-listening", StringComparison.OrdinalIgnoreCase));
+var runWritingSeed = args.Any(argument => argument.Equals("--seed-writing", StringComparison.OrdinalIgnoreCase));
 var configurationArgs = args.Where(argument =>
     !argument.Equals("--seed-admin", StringComparison.OrdinalIgnoreCase) &&
     !argument.Equals("--seed-flashcards", StringComparison.OrdinalIgnoreCase) &&
     !argument.Equals("--seed-lr-reading", StringComparison.OrdinalIgnoreCase) &&
-    !argument.Equals("--seed-lr-listening", StringComparison.OrdinalIgnoreCase))
+    !argument.Equals("--seed-lr-listening", StringComparison.OrdinalIgnoreCase) &&
+    !argument.Equals("--seed-writing", StringComparison.OrdinalIgnoreCase))
     .ToArray();
 var builder = WebApplication.CreateBuilder(configurationArgs);
 var dotEnvPath = Environment.GetEnvironmentVariable("TOEICMASTER_SEED_ENV_FILE") is { Length: > 0 } seedEnvFile
-    && (runLrReadingSeed || runLrListeningSeed || runAdminSeed)
+    && (runLrReadingSeed || runLrListeningSeed || runAdminSeed || runWritingSeed)
     ? seedEnvFile
     : DotEnvConfiguration.FindFile(Directory.GetCurrentDirectory(), builder.Environment.ContentRootPath);
 if (dotEnvPath is not null)
@@ -69,7 +73,7 @@ builder.Services.AddCors(options => options.AddPolicy("Frontend", policy =>
 }));
 
 var app = builder.Build();
-if (app.Environment.IsDevelopment() && !runAdminSeed && !runFlashcardSeed && !runLrReadingSeed && !runLrListeningSeed
+if (app.Environment.IsDevelopment() && !runAdminSeed && !runFlashcardSeed && !runLrReadingSeed && !runLrListeningSeed && !runWritingSeed
     && !app.Configuration.GetValue<bool>("Startup:SkipSeeders"))
 {
     using var scope = app.Services.CreateScope();
@@ -108,6 +112,30 @@ if (app.Environment.IsDevelopment())
 app.MapControllers();
 app.MapHealthChecks("/health/live", new HealthCheckOptions { Predicate = _ => false });
 app.MapHealthChecks("/health/ready", new HealthCheckOptions { Predicate = check => check.Tags.Contains("ready") });
+
+if (runWritingSeed)
+{
+    var directory = app.Configuration["WritingSeed:BundleDirectory"];
+    if (string.IsNullOrWhiteSpace(directory))
+        throw new InvalidOperationException("Set WritingSeed:BundleDirectory to the local Writing bundle directory.");
+    Guid? actor = null;
+    if (app.Configuration["WritingSeed:ActorUserId"] is { Length: > 0 } rawActor)
+        actor = Guid.TryParse(rawActor, out var id) && id != Guid.Empty ? id
+            : throw new InvalidOperationException("WritingSeed:ActorUserId must be an administrator UUID.");
+    await using var scope = app.Services.CreateAsyncScope();
+    var services = scope.ServiceProvider;
+    var seeder = new WritingDataSeeder(services.GetRequiredService<ToeicDbContext>(),
+        services.GetRequiredService<ISender>(), services.GetRequiredService<IWritingImageStore>(),
+        services.GetRequiredService<TimeProvider>());
+    var result = await seeder.SeedAsync(directory, actor, app.Lifetime.ApplicationStopping);
+    // Environment-specific asset UUIDs for XLSX import; no secrets or signed URLs.
+    await File.WriteAllTextAsync(Path.Combine(directory, "resolved-tests.json"),
+        System.Text.Json.JsonSerializer.Serialize(result.Tests, new System.Text.Json.JsonSerializerOptions(System.Text.Json.JsonSerializerDefaults.Web)
+        { WriteIndented = true }), app.Lifetime.ApplicationStopping);
+    app.Logger.LogInformation("Writing seed completed: {Media} media, {Bank} practice items, {Tests} published tests created.",
+        result.MediaCreated, result.PracticeItemsCreated, result.TestsPublished);
+    return;
+}
 
 if (runAdminSeed)
 {
