@@ -293,7 +293,7 @@ public sealed class LrListeningDataSeeder(
                 block.Topic,
                 difficulty,
                 LrExerciseStatus.Published,
-                block.Part is 3 or 4 ? block.Context : null,
+                block.Part is 3 or 4 ? LrListeningTranslations.Translate(block.Code, block.Context) : null,
                 audioKey,
                 imageKey,
                 questions,

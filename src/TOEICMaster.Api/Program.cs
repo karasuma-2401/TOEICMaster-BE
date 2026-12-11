@@ -17,17 +17,19 @@ var runAdminSeed = args.Any(argument => argument.Equals("--seed-admin", StringCo
 var runFlashcardSeed = args.Any(argument => argument.Equals("--seed-flashcards", StringComparison.OrdinalIgnoreCase));
 var runLrReadingSeed = args.Any(argument => argument.Equals("--seed-lr-reading", StringComparison.OrdinalIgnoreCase));
 var runLrListeningSeed = args.Any(argument => argument.Equals("--seed-lr-listening", StringComparison.OrdinalIgnoreCase));
+var runLrTranslationsSeed = args.Any(argument => argument.Equals("--seed-lr-translations", StringComparison.OrdinalIgnoreCase));
 var runWritingSeed = args.Any(argument => argument.Equals("--seed-writing", StringComparison.OrdinalIgnoreCase));
 var configurationArgs = args.Where(argument =>
     !argument.Equals("--seed-admin", StringComparison.OrdinalIgnoreCase) &&
     !argument.Equals("--seed-flashcards", StringComparison.OrdinalIgnoreCase) &&
     !argument.Equals("--seed-lr-reading", StringComparison.OrdinalIgnoreCase) &&
     !argument.Equals("--seed-lr-listening", StringComparison.OrdinalIgnoreCase) &&
+    !argument.Equals("--seed-lr-translations", StringComparison.OrdinalIgnoreCase) &&
     !argument.Equals("--seed-writing", StringComparison.OrdinalIgnoreCase))
     .ToArray();
 var builder = WebApplication.CreateBuilder(configurationArgs);
 var dotEnvPath = Environment.GetEnvironmentVariable("TOEICMASTER_SEED_ENV_FILE") is { Length: > 0 } seedEnvFile
-    && (runLrReadingSeed || runLrListeningSeed || runAdminSeed || runWritingSeed)
+    && (runLrReadingSeed || runLrListeningSeed || runLrTranslationsSeed || runAdminSeed || runWritingSeed)
     ? seedEnvFile
     : DotEnvConfiguration.FindFile(Directory.GetCurrentDirectory(), builder.Environment.ContentRootPath);
 if (dotEnvPath is not null)
@@ -73,7 +75,7 @@ builder.Services.AddCors(options => options.AddPolicy("Frontend", policy =>
 }));
 
 var app = builder.Build();
-if (app.Environment.IsDevelopment() && !runAdminSeed && !runFlashcardSeed && !runLrReadingSeed && !runLrListeningSeed && !runWritingSeed
+if (app.Environment.IsDevelopment() && !runAdminSeed && !runFlashcardSeed && !runLrReadingSeed && !runLrListeningSeed && !runLrTranslationsSeed && !runWritingSeed
     && !app.Configuration.GetValue<bool>("Startup:SkipSeeders"))
 {
     using var scope = app.Services.CreateScope();
@@ -185,6 +187,19 @@ if (runLrReadingSeed)
     app.Logger.LogInformation(
         "L&R seed completed. Exam published: {ExamPublished}. Practice items created: {PracticeItemsCreated}. Existing Practice items illustrated: {PracticeItemsIllustrated}.",
         result.ExamPublished, result.PracticeItemsCreated, result.PracticeItemsIllustrated);
+    return;
+}
+
+if (runLrTranslationsSeed)
+{
+    await using var scope = app.Services.CreateAsyncScope();
+    var db = scope.ServiceProvider.GetRequiredService<ToeicDbContext>();
+    var timeProvider = scope.ServiceProvider.GetRequiredService<TimeProvider>();
+    var seeder = new LrListeningTranslationSeeder(db, timeProvider);
+    var actorUserId = builder.Configuration.GetValue<Guid?>("LrSeed:ActorUserId");
+    var result = await seeder.SeedAsync(actorUserId, app.Lifetime.ApplicationStopping);
+    app.Logger.LogInformation("Listening translations: checked {Checked}, updated {Updated} practice items.",
+        result.ItemsChecked, result.ItemsUpdated);
     return;
 }
 
