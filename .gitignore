@@ -12,5 +12,9 @@
 artifacts/
 coverage/
 
+# Generated Writing datasets, workbooks, photos and local seed receipts.
+outputs/writing-seed/
+scripts/__pycache__/
+
 # Local working notes (not committed)
 report.md

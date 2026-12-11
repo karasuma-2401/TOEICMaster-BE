@@ -398,10 +398,15 @@ public sealed class AdminUsersApiTests(AdminUsersApiFactory factory) : IClassFix
         Assert.Equal(HttpStatusCode.NotFound, getDeleted.StatusCode);
 
         var knowledgeAuthorId = await dbHost.SeedUserWithKnowledgeCategoryAsync();
+        await dbHost.SetAvatarAndSessionChainAsync(knowledgeAuthorId, "avatars/referenced-author.png");
         using var deleteAuthor = await client.DeleteAsync($"{Path}/{knowledgeAuthorId}");
         Assert.Equal(HttpStatusCode.Conflict, deleteAuthor.StatusCode);
         Assert.Equal("USER_HAS_REFERENCED_CONTENT",
             (await deleteAuthor.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("code").GetString());
+        using var retainedAuthor = await client.GetAsync($"{Path}/{knowledgeAuthorId}");
+        Assert.Equal(HttpStatusCode.OK, retainedAuthor.StatusCode);
+        Assert.DoesNotContain("avatars/referenced-author.png", dbHost.AvatarStore.DeletedKeys);
+        Assert.True(await dbHost.HasSessionReplacementAsync(knowledgeAuthorId));
     }
 
     private HttpClient CreateClient(IAdminUserReader reader, string? role)
@@ -541,6 +546,13 @@ public sealed class AdminUsersApiTests(AdminUsersApiFactory factory) : IClassFix
             await db.SaveChangesAsync();
             await db.UserSessions.Where(s => s.Id == s1.Id)
                 .ExecuteUpdateAsync(set => set.SetProperty(x => x.ReplacedBySessionId, s2.Id));
+        }
+
+        public async Task<bool> HasSessionReplacementAsync(Guid userId)
+        {
+            await using var scope = _factory.Services.CreateAsyncScope();
+            var db = scope.ServiceProvider.GetRequiredService<ToeicDbContext>();
+            return await db.UserSessions.AnyAsync(session => session.UserId == userId && session.ReplacedBySessionId != null);
         }
 
         public async Task<bool> AllSessionsRevokedAsync(Guid userId)
