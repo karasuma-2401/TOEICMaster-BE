@@ -107,8 +107,12 @@ public sealed class DemoProfileSeedEntrypointTests
 
         var flashcards = await GetAsync(client, $"{api}/flashcards/decks");
         Assert.Equal(8, flashcards.GetProperty("decks").GetArrayLength());
-        Assert.Equal(64, flashcards.GetProperty("progress").GetArrayLength());
-        Assert.Equal(8, flashcards.GetProperty("matchRecords").GetArrayLength());
+        var progress = flashcards.GetProperty("progress");
+        Assert.Equal(JsonValueKind.Object, progress.ValueKind);
+        Assert.Equal(64, progress.EnumerateObject().Count());
+        var matchRecords = flashcards.GetProperty("matchRecords");
+        Assert.Equal(JsonValueKind.Object, matchRecords.ValueKind);
+        Assert.Equal(8, matchRecords.EnumerateObject().Count());
     }
 
     [Fact]
