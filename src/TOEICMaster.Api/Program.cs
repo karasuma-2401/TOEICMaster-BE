@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.Globalization;
 using System.Text.Json.Serialization;
 using MediatR;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
@@ -7,6 +8,7 @@ using TOEICMaster.Api.Configuration;
 using TOEICMaster.Api.ExceptionHandling;
 using TOEICMaster.Application;
 using TOEICMaster.Application.Common.Interfaces;
+using TOEICMaster.Application.Common.Security;
 using TOEICMaster.Application.Exams;
 using TOEICMaster.Application.Writing.Admin;
 using TOEICMaster.Infrastructure;
@@ -19,26 +21,32 @@ var runLrReadingSeed = args.Any(argument => argument.Equals("--seed-lr-reading",
 var runLrListeningSeed = args.Any(argument => argument.Equals("--seed-lr-listening", StringComparison.OrdinalIgnoreCase));
 var runLrTranslationsSeed = args.Any(argument => argument.Equals("--seed-lr-translations", StringComparison.OrdinalIgnoreCase));
 var runWritingSeed = args.Any(argument => argument.Equals("--seed-writing", StringComparison.OrdinalIgnoreCase));
+var runDemoProfileSeed = args.Any(argument => argument.Equals("--seed-demo-profile", StringComparison.OrdinalIgnoreCase));
 var configurationArgs = args.Where(argument =>
     !argument.Equals("--seed-admin", StringComparison.OrdinalIgnoreCase) &&
     !argument.Equals("--seed-flashcards", StringComparison.OrdinalIgnoreCase) &&
     !argument.Equals("--seed-lr-reading", StringComparison.OrdinalIgnoreCase) &&
     !argument.Equals("--seed-lr-listening", StringComparison.OrdinalIgnoreCase) &&
     !argument.Equals("--seed-lr-translations", StringComparison.OrdinalIgnoreCase) &&
-    !argument.Equals("--seed-writing", StringComparison.OrdinalIgnoreCase))
+    !argument.Equals("--seed-writing", StringComparison.OrdinalIgnoreCase) &&
+    !argument.Equals("--seed-demo-profile", StringComparison.OrdinalIgnoreCase))
     .ToArray();
 var builder = WebApplication.CreateBuilder(configurationArgs);
-var dotEnvPath = Environment.GetEnvironmentVariable("TOEICMASTER_SEED_ENV_FILE") is { Length: > 0 } seedEnvFile
-    && (runLrReadingSeed || runLrListeningSeed || runLrTranslationsSeed || runAdminSeed || runWritingSeed)
-    ? seedEnvFile
-    : DotEnvConfiguration.FindFile(Directory.GetCurrentDirectory(), builder.Environment.ContentRootPath);
-if (dotEnvPath is not null)
+var seedEnvFile = Environment.GetEnvironmentVariable("TOEICMASTER_SEED_ENV_FILE");
+if (runDemoProfileSeed && seedEnvFile is { Length: > 0 })
+    builder.Configuration.AddDemoProfileSeedConfiguration(seedEnvFile, configurationArgs);
+else
 {
-    builder.Configuration.AddToeicMasterDotEnvFile(dotEnvPath);
+    var dotEnvPath = seedEnvFile is { Length: > 0 } &&
+        (runLrReadingSeed || runLrListeningSeed || runLrTranslationsSeed || runAdminSeed || runWritingSeed)
+        ? seedEnvFile
+        : DotEnvConfiguration.FindFile(Directory.GetCurrentDirectory(), builder.Environment.ContentRootPath);
+    if (dotEnvPath is not null)
+        builder.Configuration.AddToeicMasterDotEnvFile(dotEnvPath);
+    builder.Configuration.AddEnvironmentVariables();
+    if (configurationArgs.Length > 0)
+        builder.Configuration.AddCommandLine(configurationArgs);
 }
-builder.Configuration.AddEnvironmentVariables();
-if (configurationArgs.Length > 0)
-    builder.Configuration.AddCommandLine(configurationArgs);
 builder.WebHost.ConfigureKestrel(options => options.AddServerHeader = false);
 
 builder.Services.AddControllers()
@@ -75,7 +83,7 @@ builder.Services.AddCors(options => options.AddPolicy("Frontend", policy =>
 }));
 
 var app = builder.Build();
-if (app.Environment.IsDevelopment() && !runAdminSeed && !runFlashcardSeed && !runLrReadingSeed && !runLrListeningSeed && !runLrTranslationsSeed && !runWritingSeed
+if (app.Environment.IsDevelopment() && !runAdminSeed && !runFlashcardSeed && !runLrReadingSeed && !runLrListeningSeed && !runLrTranslationsSeed && !runWritingSeed && !runDemoProfileSeed
     && !app.Configuration.GetValue<bool>("Startup:SkipSeeders"))
 {
     using var scope = app.Services.CreateScope();
@@ -114,6 +122,45 @@ if (app.Environment.IsDevelopment())
 app.MapControllers();
 app.MapHealthChecks("/health/live", new HealthCheckOptions { Predicate = _ => false });
 app.MapHealthChecks("/health/ready", new HealthCheckOptions { Predicate = check => check.Tags.Contains("ready") });
+
+if (runDemoProfileSeed)
+{
+    var settings = app.Configuration.GetSection("DemoProfileSeed");
+    var datasetPath = settings["DatasetPath"] ?? DemoProfileDataSeeder.DefaultDatasetRelativePath;
+    if (settings["DatasetPath"] is null && !File.Exists(datasetPath))
+    {
+        for (var directory = new DirectoryInfo(app.Environment.ContentRootPath); directory is not null; directory = directory.Parent)
+        {
+            var candidate = Path.Combine(directory.FullName, DemoProfileDataSeeder.DefaultDatasetRelativePath);
+            if (!File.Exists(candidate))
+                continue;
+            datasetPath = candidate;
+            break;
+        }
+    }
+
+    int? target = null;
+    if (settings["TargetScore"] is { } rawTarget)
+        target = int.TryParse(rawTarget, NumberStyles.Integer, CultureInfo.InvariantCulture, out var score) ? score
+            : throw new InvalidOperationException("DemoProfileSeed:TargetScore must be an integer.");
+    DateTimeOffset? anchor = null;
+    if (settings["AnchorUtc"] is { } rawAnchor)
+        anchor = DateTimeOffset.TryParse(rawAnchor, CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal, out var instant) ? instant
+            : throw new InvalidOperationException("DemoProfileSeed:AnchorUtc must be an ISO 8601 date and time.");
+
+    var dataset = DemoProfileDataSeeder.LoadDataset(datasetPath);
+    DemoProfileDataSeeder.ValidateDataset(dataset);
+    await using var scope = app.Services.CreateAsyncScope();
+    var services = scope.ServiceProvider;
+    var seeder = new DemoProfileDataSeeder(services.GetRequiredService<ToeicDbContext>(),
+        services.GetRequiredService<IPasswordHasher>(), services.GetRequiredService<TimeProvider>());
+    var result = await seeder.SeedAsync(dataset, new DemoProfileSeedOptions(settings["Email"] ?? dataset.Learner.DefaultEmail,
+        settings["Password"], settings["DisplayName"], target, anchor), app.Lifetime.ApplicationStopping);
+    app.Logger.LogInformation("Demo profile seed completed for {LearnerId}: learner created {LearnerCreated}, {Lr} L&R attempts, {Speaking} Speaking attempts, {Writing} Writing attempts, {Decks} decks, {Progress} progress records, {Matches} match records.",
+        result.LearnerUserId, result.LearnerCreated, result.LrAttemptsCreated, result.SpeakingAttemptsCreated,
+        result.WritingAttemptsCreated, result.CustomFlashcardDecksCreated, result.FlashcardProgressCreated, result.FlashcardMatchRecordsCreated);
+    return;
+}
 
 if (runWritingSeed)
 {
