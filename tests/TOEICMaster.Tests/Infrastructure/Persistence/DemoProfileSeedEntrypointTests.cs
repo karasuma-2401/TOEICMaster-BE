@@ -7,6 +7,7 @@ using System.Text.Json;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
+using TOEICMaster.Application.Writing.Attempts;
 using TOEICMaster.Tests.Api.Common;
 
 namespace TOEICMaster.Tests.Infrastructure.Persistence;
@@ -70,9 +71,31 @@ public sealed class DemoProfileSeedEntrypointTests
                 if (skill == "writing")
                     Assert.False(attempt.GetProperty("isPractice").GetBoolean());
                 Assert.Equal(skill == "speaking" ? "SUBMITTED" : "SUBMITTED_AWAITING_EVALUATION", attempt.GetProperty("status").GetString());
-                var detail = await GetAsync(client, $"{historyPath}/{attempt.GetProperty("id").GetGuid()}");
+                var attemptId = attempt.GetProperty("id").GetGuid();
+                var detail = await GetAsync(client, $"{historyPath}/{attemptId}");
                 Assert.Equal(count, detail.GetProperty("questions").GetArrayLength());
-                Assert.Equal(count, detail.GetProperty("reviewQuestions").GetArrayLength());
+                var reviewQuestions = detail.GetProperty("reviewQuestions");
+                if (skill == "speaking")
+                {
+                    Assert.Equal(11, reviewQuestions.GetArrayLength());
+                }
+                else
+                {
+                    Assert.Empty(reviewQuestions.EnumerateArray());
+                    await using var db = fixture.Open();
+                    var snapshots = await db.WritingAttemptQuestions
+                        .Where(question => question.WritingAttemptId == attemptId)
+                        .Select(question => question.ReviewSnapshotJson)
+                        .ToArrayAsync();
+                    Assert.Equal(8, snapshots.Length);
+                    Assert.All(snapshots, json =>
+                    {
+                        var snapshot = JsonSerializer.Deserialize<WritingAttemptReviewSnapshot>(json);
+                        Assert.NotNull(snapshot);
+                        Assert.False(string.IsNullOrWhiteSpace(snapshot.ModelAnswer));
+                        Assert.False(string.IsNullOrWhiteSpace(snapshot.RubricNotes));
+                    });
+                }
                 var evaluation = detail.GetProperty("evaluation");
                 Assert.Equal("Completed", evaluation.GetProperty("status").GetString(), ignoreCase: true);
                 Assert.Equal(count, evaluation.GetProperty(evaluationItems).GetArrayLength());
