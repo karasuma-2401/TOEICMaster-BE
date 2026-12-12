@@ -127,6 +127,7 @@ public sealed class DemoProfileSeedEntrypointTests
             await File.WriteAllTextAsync(dataset, DemoProfileDataSeederTests.CreateDataset().ToJsonString());
             await File.WriteAllLinesAsync(environmentFile,
             [
+                $"DATABASE_CONNECTION_STRING={fixture.ConnectionString}",
                 "DemoProfileSeed__Email=cli-demo@test.invalid", $"DemoProfileSeed__Password={fixture.Password}",
                 "DemoProfileSeed__DisplayName=CLI Demo Learner", "DemoProfileSeed__TargetScore=900"
             ]);
@@ -143,7 +144,6 @@ public sealed class DemoProfileSeedEntrypointTests
                 ["ASPNETCORE_ENVIRONMENT"] = "Development",
                 ["DOTNET_ENVIRONMENT"] = "Development",
                 ["TOEICMASTER_SEED_ENV_FILE"] = environmentFile,
-                ["ConnectionStrings__Postgres"] = fixture.ConnectionString,
                 ["ConnectionStrings__Redis"] = "127.0.0.1:1,abortConnect=false,connectTimeout=100,syncTimeout=100",
                 ["Jwt__Issuer"] = "TOEICMaster.Tests",
                 ["Jwt__Audience"] = "TOEICMaster.Tests.Client",
