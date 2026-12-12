@@ -140,7 +140,14 @@ public sealed class DemoProfileDataSeeder(ToeicDbContext db, IPasswordHasher pas
         var anchor = (options.AnchorUtc ?? timeProvider.GetUtcNow()).ToUniversalTime();
         Require(anchor > DateTimeOffset.MinValue.AddDays(31), "The demo anchor must allow at least 30 days of history.");
 
-        var lrSource = await FindLrSourceAsync(dataset.LrAttempts, cancellationToken);
+        var normalizedEmail = email.ToUpperInvariant();
+        var existingLearnerId = await db.Users.Where(user => user.NormalizedEmail == normalizedEmail)
+            .Select(user => (Guid?)user.Id).SingleOrDefaultAsync(cancellationToken);
+        LrSource? lrSource = null;
+        if (existingLearnerId is not { } learnerId ||
+            (await FindMissingLrSeedsAsync(learnerId, dataset.LrAttempts, cancellationToken)).Length > 0)
+            lrSource = await FindLrSourceAsync(dataset.LrAttempts, cancellationToken);
+
         await FlashcardDataSeeder.SeedBuiltInDecksAsync(db, cancellationToken);
         return await db.Database.CreateExecutionStrategy().ExecuteAsync(async token =>
         {
@@ -148,7 +155,7 @@ public sealed class DemoProfileDataSeeder(ToeicDbContext db, IPasswordHasher pas
             {
                 await using var transaction = await db.Database.BeginTransactionAsync(token);
                 await db.Database.ExecuteSqlInterpolatedAsync($"SELECT pg_advisory_xact_lock({LockKey})", token);
-                var result = await SeedCoreAsync(dataset, options.Password, email, displayName, target, anchor, lrSource, token);
+                var result = await SeedCoreAsync(dataset, options.Password, email, normalizedEmail, displayName, target, anchor, lrSource, token);
                 await transaction.CommitAsync(token);
                 return result;
             }
@@ -161,9 +168,8 @@ public sealed class DemoProfileDataSeeder(ToeicDbContext db, IPasswordHasher pas
     }
 
     private async Task<DemoProfileSeedResult> SeedCoreAsync(DemoProfileSeedDataset dataset, string? password, string email,
-        string displayName, int target, DateTimeOffset anchor, LrSource lrSource, CancellationToken token)
+        string normalizedEmail, string displayName, int target, DateTimeOffset anchor, LrSource? lrSource, CancellationToken token)
     {
-        var normalizedEmail = email.ToUpperInvariant();
         var learner = await db.Users.AsNoTracking().SingleOrDefaultAsync(user => user.NormalizedEmail == normalizedEmail, token);
         var learnerCreated = learner is null;
         if (learner is null)
@@ -179,15 +185,15 @@ public sealed class DemoProfileDataSeeder(ToeicDbContext db, IPasswordHasher pas
         else if (!learner.IsActive || learner.EmailVerifiedAtUtc is null || learner.Role != UserRole.User)
             throw new InvalidOperationException("The existing demo email must belong to an active, verified learner account.");
 
-        var lrSeeds = await MissingAsync(db.ExamAttempts, dataset.LrAttempts, seed => StableId(learner.Id, "lr", seed.Key),
-            query => query.Select(attempt => attempt.Id), token);
+        var lrSeeds = await FindMissingLrSeedsAsync(learner.Id, dataset.LrAttempts, token);
+        if (lrSeeds.Length > 0)
+            AddLr(learner.Id, lrSeeds, anchor, lrSource ?? await FindLrSourceAsync(dataset.LrAttempts, token));
+
         var speakingSeeds = await MissingAsync(db.SpeakingAttempts, dataset.SpeakingAttempts, seed => StableId(learner.Id, "speaking", seed.Key),
             query => query.Select(attempt => attempt.Id), token);
         var writingSeeds = await MissingAsync(db.WritingAttempts, dataset.WritingAttempts, seed => StableId(learner.Id, "writing", seed.Key),
             query => query.Select(attempt => attempt.Id), token);
 
-        if (lrSeeds.Length > 0)
-            AddLr(learner.Id, lrSeeds, anchor, lrSource);
         if (speakingSeeds.Length > 0)
             await AddSpeakingAsync(learner.Id, speakingSeeds, anchor, token);
         if (writingSeeds.Length > 0)
@@ -197,6 +203,11 @@ public sealed class DemoProfileDataSeeder(ToeicDbContext db, IPasswordHasher pas
         return new DemoProfileSeedResult(learner.Id, learner.Email, learnerCreated,
             lrSeeds.Length, speakingSeeds.Length, writingSeeds.Length, decks, progress, matches);
     }
+
+    private Task<(Guid Id, DemoLrAttemptSeed Seed)[]> FindMissingLrSeedsAsync(Guid learnerId,
+        IReadOnlyList<DemoLrAttemptSeed> seeds, CancellationToken token) =>
+        MissingAsync(db.ExamAttempts, seeds, seed => StableId(learnerId, "lr", seed.Key),
+            query => query.Select(attempt => attempt.Id), token);
 
     private async Task<LrSource> FindLrSourceAsync(IReadOnlyList<DemoLrAttemptSeed> chronologicalSeeds,
         CancellationToken token)

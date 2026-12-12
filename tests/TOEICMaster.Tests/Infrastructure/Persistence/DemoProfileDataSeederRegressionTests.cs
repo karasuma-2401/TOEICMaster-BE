@@ -112,6 +112,39 @@ public sealed class DemoProfileDataSeederRegressionTests
     }
 
     [Fact]
+    public async Task Complete_seed_reruns_unchanged_after_its_only_lr_revision_is_withdrawn()
+    {
+        await using var fixture = await DemoProfileSeedTestDatabase.CreateAsync();
+        var dataset = ParseDataset(DemoProfileDataSeederTests.CreateDataset());
+        var anchor = DemoProfileDataSeederTests.Anchor;
+        var options = new DemoProfileSeedOptions(dataset.Learner.DefaultEmail, fixture.Password, AnchorUtc: anchor);
+        DemoProfileSeedResult first;
+        await using (var setup = fixture.Open())
+        {
+            var seeder = new DemoProfileDataSeeder(setup, new BcryptPasswordHasher(), TimeProvider.System);
+            first = await seeder.SeedAsync(dataset, options);
+            Assert.Equal(dataset.LrAttempts.Count, first.LrAttemptsCreated);
+
+            var exam = await setup.Exams.Include(item => item.Revisions).SingleAsync();
+            var revision = Assert.Single(exam.Revisions);
+            exam.WithdrawPublishedRevision(revision.Id);
+            await setup.SaveChangesAsync();
+            Assert.False(await setup.ExamRevisions.AnyAsync(item => item.Status == ExamRevisionStatus.Published));
+        }
+
+        var counts = await CountWritesAsync(fixture);
+        await using var db = fixture.Open();
+        var before = await ReadAttemptsAsync(db, first.LearnerUserId);
+        var rerun = new DemoProfileDataSeeder(db, new BcryptPasswordHasher(), TimeProvider.System);
+        var result = await rerun.SeedAsync(dataset, options with { Password = null, AnchorUtc = anchor.AddDays(14) });
+        var after = await ReadAttemptsAsync(db, first.LearnerUserId);
+
+        Assert.Equal(new DemoProfileSeedResult(first.LearnerUserId, first.LearnerEmail, false, 0, 0, 0, 0, 0, 0), result);
+        Assert.Equal(counts, await CountWritesAsync(fixture));
+        Assert.Equal(before, after);
+    }
+
+    [Fact]
     public async Task Writing_answer_boundary_is_enforced_by_dataset_and_seed_before_reading_the_database()
     {
         var json = DemoProfileDataSeederTests.CreateDataset();
@@ -160,6 +193,18 @@ public sealed class DemoProfileDataSeederRegressionTests
 
     private static DemoProfileSeedDataset ParseDataset(JsonObject json) =>
         Assert.IsType<DemoProfileSeedDataset>(json.Deserialize<DemoProfileSeedDataset>(new JsonSerializerOptions(JsonSerializerDefaults.Web)));
+
+    private static async Task<AttemptTimestamps[]> ReadAttemptsAsync(ToeicDbContext db, Guid learnerId) =>
+        [
+            .. await db.ExamAttempts.Where(attempt => attempt.UserId == learnerId).OrderBy(attempt => attempt.Id)
+                .Select(attempt => new AttemptTimestamps(attempt.Id, attempt.CreatedAtUtc, attempt.StartedAtUtc, attempt.SubmittedAtUtc)).ToArrayAsync(),
+            .. await db.SpeakingAttempts.Where(attempt => attempt.OwnerUserId == learnerId).OrderBy(attempt => attempt.Id)
+                .Select(attempt => new AttemptTimestamps(attempt.Id, attempt.CreatedAtUtc, attempt.UpdatedAtUtc, attempt.SubmittedAtUtc)).ToArrayAsync(),
+            .. await db.WritingAttempts.Where(attempt => attempt.UserId == learnerId).OrderBy(attempt => attempt.Id)
+                .Select(attempt => new AttemptTimestamps(attempt.Id, attempt.CreatedAtUtc, attempt.UpdatedAtUtc, attempt.SubmittedAtUtc)).ToArrayAsync()
+        ];
+
+    private sealed record AttemptTimestamps(Guid Id, DateTimeOffset CreatedAtUtc, DateTimeOffset ActivityAtUtc, DateTimeOffset? SubmittedAtUtc);
 
     private static async Task<int[]> CountWritesAsync(DemoProfileSeedTestDatabase fixture)
     {
