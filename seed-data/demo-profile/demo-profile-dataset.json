@@ -1,0 +1,1250 @@
+{
+  "schemaVersion": "1",
+  "learner": {"defaultEmail":"demo-profile@toeicmaster.example","displayName":"Minh Nguyen - TOEIC Demo","targetScore":850},
+  "lrAttempts": [
+    {"key":"lr-week-1","daysAgo":29,"durationMinutes":115,"listeningRawCorrect":47,"readingRawCorrect":39},
+    {"key":"lr-week-2","daysAgo":24,"durationMinutes":116,"listeningRawCorrect":54,"readingRawCorrect":45},
+    {"key":"lr-week-3","daysAgo":19,"durationMinutes":117,"listeningRawCorrect":59,"readingRawCorrect":53},
+    {"key":"lr-week-4","daysAgo":13,"durationMinutes":118,"listeningRawCorrect":65,"readingRawCorrect":61},
+    {"key":"lr-week-5","daysAgo":7,"durationMinutes":115,"listeningRawCorrect":73,"readingRawCorrect":69},
+    {"key":"lr-week-6","daysAgo":1,"durationMinutes":116,"listeningRawCorrect":82,"readingRawCorrect":77}
+  ],
+  "speakingAttempts": [
+    {
+      "key": "speaking-week-1",
+      "daysAgo": 29,
+      "durationMinutes": 18,
+      "estimatedScore": 90,
+      "summary": "Communicates the main idea but needs more complete responses.",
+      "strengths": ["States a recognizable main idea"],
+      "improvements": ["Add one concrete detail to each response"],
+      "items": [
+        {
+          "position": 1,
+          "part": 1,
+          "transcript": "The staff meeting begins at nine in the conference room. Please bring a copy of the updated agenda.",
+          "audioSeconds": 14,
+          "accuracyScore": 62,
+          "fluencyScore": 57,
+          "pronunciationScore": 60,
+          "completenessScore": 67,
+          "prosodyScore": 59,
+          "grammarScore": 64,
+          "vocabularyScore": 62,
+          "relevanceScore": 66,
+          "rawScore": 2,
+          "feedback": "The response includes a clear supporting detail. Keep the pace steady.",
+          "suggestedResponse": "The staff meeting begins at nine in the conference room. Please bring a copy of the updated agenda.",
+          "wordIssues": [
+            {"word":"agenda","accuracyScore":51}
+          ]
+        },
+        {
+          "position": 2,
+          "part": 1,
+          "transcript": "Passengers can pick up their tickets at the service desk. The desk closes fifteen minutes before departure.",
+          "audioSeconds": 15,
+          "accuracyScore": 63,
+          "fluencyScore": 58,
+          "pronunciationScore": 61,
+          "completenessScore": 68,
+          "prosodyScore": 60,
+          "grammarScore": 65,
+          "vocabularyScore": 63,
+          "relevanceScore": 67,
+          "rawScore": 2,
+          "feedback": "The response includes a clear supporting detail. Keep the pace steady.",
+          "suggestedResponse": "Passengers can pick up their tickets at the service desk. The desk closes fifteen minutes before departure.",
+          "wordIssues": [
+            {"word":"departure","accuracyScore":52}
+          ]
+        },
+        {
+          "position": 3,
+          "part": 2,
+          "transcript": "Two coworkers are standing beside a printer. The person on the left is holding a stack of reports.",
+          "audioSeconds": 18,
+          "accuracyScore": 64,
+          "fluencyScore": 59,
+          "pronunciationScore": 62,
+          "completenessScore": 69,
+          "prosodyScore": 61,
+          "grammarScore": 66,
+          "vocabularyScore": 64,
+          "relevanceScore": 68,
+          "rawScore": 2,
+          "feedback": "The response includes a clear supporting detail. Keep the pace steady.",
+          "suggestedResponse": "Two coworkers are standing beside a printer. The person on the left is holding a stack of reports.",
+          "wordIssues": [
+            {"word":"reports","accuracyScore":53}
+          ]
+        },
+        {
+          "position": 4,
+          "part": 2,
+          "transcript": "A customer is speaking to an employee at the counter.",
+          "audioSeconds": 10,
+          "accuracyScore": 65,
+          "fluencyScore": 60,
+          "pronunciationScore": 63,
+          "completenessScore": 61,
+          "prosodyScore": 62,
+          "grammarScore": 67,
+          "vocabularyScore": 65,
+          "relevanceScore": 69,
+          "rawScore": 1,
+          "feedback": "Finish the description with the location or one visible detail.",
+          "suggestedResponse": "A customer is speaking to an employee at the counter. Several packages are stacked behind the employee.",
+          "wordIssues": [
+            {"word":"packages","accuracyScore":54}
+          ]
+        },
+        {
+          "position": 5,
+          "part": 3,
+          "transcript": "I usually take the train to work.",
+          "audioSeconds": 13,
+          "accuracyScore": 66,
+          "fluencyScore": 61,
+          "pronunciationScore": 64,
+          "completenessScore": 62,
+          "prosodyScore": 63,
+          "grammarScore": 68,
+          "vocabularyScore": 66,
+          "relevanceScore": 70,
+          "rawScore": 1,
+          "feedback": "Support the answer with a specific example or time.",
+          "suggestedResponse": "I usually take the train to work. It is more reliable than driving during rush hour.",
+          "wordIssues": [
+            {"word":"reliable","accuracyScore":55}
+          ]
+        },
+        {
+          "position": 6,
+          "part": 3,
+          "transcript": "I use the company calendar to organize appointments.",
+          "audioSeconds": 14,
+          "accuracyScore": 67,
+          "fluencyScore": 62,
+          "pronunciationScore": 65,
+          "completenessScore": 63,
+          "prosodyScore": 64,
+          "grammarScore": 69,
+          "vocabularyScore": 67,
+          "relevanceScore": 71,
+          "rawScore": 1,
+          "feedback": "Support the answer with a specific example or time.",
+          "suggestedResponse": "I use the company calendar to organize appointments. It reminds me to check for travel time between meetings.",
+          "wordIssues": [
+            {"word":"calendar","accuracyScore":56}
+          ]
+        },
+        {
+          "position": 7,
+          "part": 3,
+          "transcript": "Our team prefers meeting in the morning.",
+          "audioSeconds": 12,
+          "accuracyScore": 62,
+          "fluencyScore": 57,
+          "pronunciationScore": 60,
+          "completenessScore": 58,
+          "prosodyScore": 59,
+          "grammarScore": 64,
+          "vocabularyScore": 62,
+          "relevanceScore": 66,
+          "rawScore": 1,
+          "feedback": "Support the answer with a specific example or time.",
+          "suggestedResponse": "Our team prefers meeting in the morning. For example, a short meeting at nine leaves time for follow-up.",
+          "wordIssues": [
+            {"word":"follow-up","accuracyScore":51}
+          ]
+        },
+        {
+          "position": 8,
+          "part": 4,
+          "transcript": "Registration opens at eight thirty.",
+          "audioSeconds": 15,
+          "accuracyScore": 63,
+          "fluencyScore": 58,
+          "pronunciationScore": 61,
+          "completenessScore": 59,
+          "prosodyScore": 60,
+          "grammarScore": 65,
+          "vocabularyScore": 63,
+          "relevanceScore": 67,
+          "rawScore": 1,
+          "feedback": "Support the answer with a specific example or time.",
+          "suggestedResponse": "Registration opens at eight thirty. You can check in beside the main entrance.",
+          "wordIssues": [
+            {"word":"registration","accuracyScore":52}
+          ]
+        },
+        {
+          "position": 9,
+          "part": 4,
+          "transcript": "The afternoon workshop is in Room 204.",
+          "audioSeconds": 16,
+          "accuracyScore": 64,
+          "fluencyScore": 59,
+          "pronunciationScore": 62,
+          "completenessScore": 60,
+          "prosodyScore": 61,
+          "grammarScore": 66,
+          "vocabularyScore": 64,
+          "relevanceScore": 68,
+          "rawScore": 1,
+          "feedback": "Support the answer with a specific example or time.",
+          "suggestedResponse": "The afternoon workshop is in Room 204. It follows the lunch break at one fifteen.",
+          "wordIssues": [
+            {"word":"workshop","accuracyScore":53}
+          ]
+        },
+        {
+          "position": 10,
+          "part": 4,
+          "transcript": "There are two sessions for new employees.",
+          "audioSeconds": 14,
+          "accuracyScore": 65,
+          "fluencyScore": 60,
+          "pronunciationScore": 63,
+          "completenessScore": 61,
+          "prosodyScore": 62,
+          "grammarScore": 67,
+          "vocabularyScore": 65,
+          "relevanceScore": 69,
+          "rawScore": 1,
+          "feedback": "Support the answer with a specific example or time.",
+          "suggestedResponse": "There are two sessions for new employees. The first covers payroll, and the second covers safety procedures.",
+          "wordIssues": [
+            {"word":"procedures","accuracyScore":54}
+          ]
+        },
+        {
+          "position": 11,
+          "part": 5,
+          "transcript": "I would choose flexible work hours.",
+          "audioSeconds": 17,
+          "accuracyScore": 66,
+          "fluencyScore": 61,
+          "pronunciationScore": 64,
+          "completenessScore": 62,
+          "prosodyScore": 63,
+          "grammarScore": 68,
+          "vocabularyScore": 66,
+          "relevanceScore": 70,
+          "rawScore": 1,
+          "feedback": "Support the answer with a specific example or time.",
+          "suggestedResponse": "I would choose flexible work hours. For instance, employees could avoid rush hour while keeping a shared meeting window.",
+          "wordIssues": [
+            {"word":"flexible","accuracyScore":55}
+          ]
+        }
+      ]
+    },
+    {
+      "key": "speaking-week-2",
+      "daysAgo": 24,
+      "durationMinutes": 19,
+      "estimatedScore": 100,
+      "summary": "Answers are easier to follow, though supporting details are uneven.",
+      "strengths": ["Uses clearer opening sentences"],
+      "improvements": ["Cover every requested detail before closing"],
+      "items": [
+        {
+          "position": 1,
+          "part": 1,
+          "transcript": "The staff meeting begins at nine in the conference room. Please bring a copy of the updated agenda.",
+          "audioSeconds": 14,
+          "accuracyScore": 67,
+          "fluencyScore": 62,
+          "pronunciationScore": 65,
+          "completenessScore": 72,
+          "prosodyScore": 64,
+          "grammarScore": 69,
+          "vocabularyScore": 67,
+          "relevanceScore": 71,
+          "rawScore": 2,
+          "feedback": "The response includes a clear supporting detail. Keep the pace steady.",
+          "suggestedResponse": "The staff meeting begins at nine in the conference room. Please bring a copy of the updated agenda.",
+          "wordIssues": [
+            {"word":"agenda","accuracyScore":56}
+          ]
+        },
+        {
+          "position": 2,
+          "part": 1,
+          "transcript": "Passengers can pick up their tickets at the service desk. The desk closes fifteen minutes before departure.",
+          "audioSeconds": 15,
+          "accuracyScore": 68,
+          "fluencyScore": 63,
+          "pronunciationScore": 66,
+          "completenessScore": 73,
+          "prosodyScore": 65,
+          "grammarScore": 70,
+          "vocabularyScore": 68,
+          "relevanceScore": 72,
+          "rawScore": 2,
+          "feedback": "The response includes a clear supporting detail. Keep the pace steady.",
+          "suggestedResponse": "Passengers can pick up their tickets at the service desk. The desk closes fifteen minutes before departure.",
+          "wordIssues": [
+            {"word":"departure","accuracyScore":57}
+          ]
+        },
+        {
+          "position": 3,
+          "part": 2,
+          "transcript": "Two coworkers are standing beside a printer.",
+          "audioSeconds": 12,
+          "accuracyScore": 69,
+          "fluencyScore": 64,
+          "pronunciationScore": 67,
+          "completenessScore": 65,
+          "prosodyScore": 66,
+          "grammarScore": 71,
+          "vocabularyScore": 69,
+          "relevanceScore": 73,
+          "rawScore": 1,
+          "feedback": "Finish the description with the location or one visible detail.",
+          "suggestedResponse": "Two coworkers are standing beside a printer. The person on the left is holding a stack of reports.",
+          "wordIssues": [
+            {"word":"reports","accuracyScore":58}
+          ]
+        },
+        {
+          "position": 4,
+          "part": 2,
+          "transcript": "A customer is speaking to an employee at the counter.",
+          "audioSeconds": 10,
+          "accuracyScore": 70,
+          "fluencyScore": 65,
+          "pronunciationScore": 68,
+          "completenessScore": 66,
+          "prosodyScore": 67,
+          "grammarScore": 72,
+          "vocabularyScore": 70,
+          "relevanceScore": 74,
+          "rawScore": 1,
+          "feedback": "Finish the description with the location or one visible detail.",
+          "suggestedResponse": "A customer is speaking to an employee at the counter. Several packages are stacked behind the employee.",
+          "wordIssues": [
+            {"word":"packages","accuracyScore":59}
+          ]
+        },
+        {
+          "position": 5,
+          "part": 3,
+          "transcript": "I usually take the train to work.",
+          "audioSeconds": 13,
+          "accuracyScore": 71,
+          "fluencyScore": 66,
+          "pronunciationScore": 69,
+          "completenessScore": 67,
+          "prosodyScore": 68,
+          "grammarScore": 73,
+          "vocabularyScore": 71,
+          "relevanceScore": 75,
+          "rawScore": 1,
+          "feedback": "Support the answer with a specific example or time.",
+          "suggestedResponse": "I usually take the train to work. It is more reliable than driving during rush hour.",
+          "wordIssues": [
+            {"word":"reliable","accuracyScore":60}
+          ]
+        },
+        {
+          "position": 6,
+          "part": 3,
+          "transcript": "I use the company calendar to organize appointments.",
+          "audioSeconds": 14,
+          "accuracyScore": 72,
+          "fluencyScore": 67,
+          "pronunciationScore": 70,
+          "completenessScore": 68,
+          "prosodyScore": 69,
+          "grammarScore": 74,
+          "vocabularyScore": 72,
+          "relevanceScore": 76,
+          "rawScore": 1,
+          "feedback": "Support the answer with a specific example or time.",
+          "suggestedResponse": "I use the company calendar to organize appointments. It reminds me to check for travel time between meetings.",
+          "wordIssues": [
+            {"word":"calendar","accuracyScore":61}
+          ]
+        },
+        {
+          "position": 7,
+          "part": 3,
+          "transcript": "Our team prefers meeting in the morning.",
+          "audioSeconds": 12,
+          "accuracyScore": 67,
+          "fluencyScore": 62,
+          "pronunciationScore": 65,
+          "completenessScore": 63,
+          "prosodyScore": 64,
+          "grammarScore": 69,
+          "vocabularyScore": 67,
+          "relevanceScore": 71,
+          "rawScore": 1,
+          "feedback": "Support the answer with a specific example or time.",
+          "suggestedResponse": "Our team prefers meeting in the morning. For example, a short meeting at nine leaves time for follow-up.",
+          "wordIssues": [
+            {"word":"follow-up","accuracyScore":56}
+          ]
+        },
+        {
+          "position": 8,
+          "part": 4,
+          "transcript": "Registration opens at eight thirty.",
+          "audioSeconds": 15,
+          "accuracyScore": 68,
+          "fluencyScore": 63,
+          "pronunciationScore": 66,
+          "completenessScore": 64,
+          "prosodyScore": 65,
+          "grammarScore": 70,
+          "vocabularyScore": 68,
+          "relevanceScore": 72,
+          "rawScore": 1,
+          "feedback": "Support the answer with a specific example or time.",
+          "suggestedResponse": "Registration opens at eight thirty. You can check in beside the main entrance.",
+          "wordIssues": [
+            {"word":"registration","accuracyScore":57}
+          ]
+        },
+        {
+          "position": 9,
+          "part": 4,
+          "transcript": "The afternoon workshop is in Room 204.",
+          "audioSeconds": 16,
+          "accuracyScore": 69,
+          "fluencyScore": 64,
+          "pronunciationScore": 67,
+          "completenessScore": 65,
+          "prosodyScore": 66,
+          "grammarScore": 71,
+          "vocabularyScore": 69,
+          "relevanceScore": 73,
+          "rawScore": 1,
+          "feedback": "Support the answer with a specific example or time.",
+          "suggestedResponse": "The afternoon workshop is in Room 204. It follows the lunch break at one fifteen.",
+          "wordIssues": [
+            {"word":"workshop","accuracyScore":58}
+          ]
+        },
+        {
+          "position": 10,
+          "part": 4,
+          "transcript": "There are two sessions for new employees. The first covers payroll, and the second covers safety procedures.",
+          "audioSeconds": 20,
+          "accuracyScore": 70,
+          "fluencyScore": 65,
+          "pronunciationScore": 68,
+          "completenessScore": 75,
+          "prosodyScore": 67,
+          "grammarScore": 72,
+          "vocabularyScore": 70,
+          "relevanceScore": 74,
+          "rawScore": 2,
+          "feedback": "The response includes a clear supporting detail. Keep the pace steady.",
+          "suggestedResponse": "There are two sessions for new employees. The first covers payroll, and the second covers safety procedures.",
+          "wordIssues": [
+            {"word":"procedures","accuracyScore":59}
+          ]
+        },
+        {
+          "position": 11,
+          "part": 5,
+          "transcript": "I would choose flexible work hours. For instance, employees could avoid rush hour while keeping a shared meeting window.",
+          "audioSeconds": 23,
+          "accuracyScore": 71,
+          "fluencyScore": 66,
+          "pronunciationScore": 69,
+          "completenessScore": 76,
+          "prosodyScore": 68,
+          "grammarScore": 73,
+          "vocabularyScore": 71,
+          "relevanceScore": 75,
+          "rawScore": 3,
+          "feedback": "The response includes a clear supporting detail. Keep the pace steady.",
+          "suggestedResponse": "I would choose flexible work hours. For instance, employees could avoid rush hour while keeping a shared meeting window.",
+          "wordIssues": [
+            {"word":"flexible","accuracyScore":60}
+          ]
+        }
+      ]
+    },
+    {
+      "key": "speaking-week-3",
+      "daysAgo": 19,
+      "durationMinutes": 20,
+      "estimatedScore": 120,
+      "summary": "Uses more relevant examples and fewer repeated phrases.",
+      "strengths": ["Stays on topic and supplies useful examples"],
+      "improvements": ["Link explanations with clear transitions"],
+      "items": [
+        {
+          "position": 1,
+          "part": 1,
+          "transcript": "The staff meeting begins at nine in the conference room. Please bring a copy of the updated agenda.",
+          "audioSeconds": 14,
+          "accuracyScore": 72,
+          "fluencyScore": 67,
+          "pronunciationScore": 70,
+          "completenessScore": 77,
+          "prosodyScore": 69,
+          "grammarScore": 74,
+          "vocabularyScore": 72,
+          "relevanceScore": 76,
+          "rawScore": 2,
+          "feedback": "The response includes a clear supporting detail. Keep the pace steady.",
+          "suggestedResponse": "The staff meeting begins at nine in the conference room. Please bring a copy of the updated agenda.",
+          "wordIssues": [
+            {"word":"agenda","accuracyScore":61}
+          ]
+        },
+        {
+          "position": 2,
+          "part": 1,
+          "transcript": "Passengers can pick up their tickets at the service desk.",
+          "audioSeconds": 9,
+          "accuracyScore": 73,
+          "fluencyScore": 68,
+          "pronunciationScore": 71,
+          "completenessScore": 69,
+          "prosodyScore": 70,
+          "grammarScore": 75,
+          "vocabularyScore": 73,
+          "relevanceScore": 77,
+          "rawScore": 1,
+          "feedback": "Finish the description with the location or one visible detail.",
+          "suggestedResponse": "Passengers can pick up their tickets at the service desk. The desk closes fifteen minutes before departure.",
+          "wordIssues": [
+            {"word":"departure","accuracyScore":62}
+          ]
+        },
+        {
+          "position": 3,
+          "part": 2,
+          "transcript": "Two coworkers are standing beside a printer.",
+          "audioSeconds": 12,
+          "accuracyScore": 74,
+          "fluencyScore": 69,
+          "pronunciationScore": 72,
+          "completenessScore": 70,
+          "prosodyScore": 71,
+          "grammarScore": 76,
+          "vocabularyScore": 74,
+          "relevanceScore": 78,
+          "rawScore": 1,
+          "feedback": "Finish the description with the location or one visible detail.",
+          "suggestedResponse": "Two coworkers are standing beside a printer. The person on the left is holding a stack of reports.",
+          "wordIssues": [
+            {"word":"reports","accuracyScore":63}
+          ]
+        },
+        {
+          "position": 4,
+          "part": 2,
+          "transcript": "A customer is speaking to an employee at the counter.",
+          "audioSeconds": 10,
+          "accuracyScore": 75,
+          "fluencyScore": 70,
+          "pronunciationScore": 73,
+          "completenessScore": 71,
+          "prosodyScore": 72,
+          "grammarScore": 77,
+          "vocabularyScore": 75,
+          "relevanceScore": 79,
+          "rawScore": 1,
+          "feedback": "Finish the description with the location or one visible detail.",
+          "suggestedResponse": "A customer is speaking to an employee at the counter. Several packages are stacked behind the employee.",
+          "wordIssues": [
+            {"word":"packages","accuracyScore":64}
+          ]
+        },
+        {
+          "position": 5,
+          "part": 3,
+          "transcript": "I usually take the train to work.",
+          "audioSeconds": 13,
+          "accuracyScore": 76,
+          "fluencyScore": 71,
+          "pronunciationScore": 74,
+          "completenessScore": 72,
+          "prosodyScore": 73,
+          "grammarScore": 78,
+          "vocabularyScore": 76,
+          "relevanceScore": 80,
+          "rawScore": 1,
+          "feedback": "Support the answer with a specific example or time.",
+          "suggestedResponse": "I usually take the train to work. It is more reliable than driving during rush hour.",
+          "wordIssues": [
+            {"word":"reliable","accuracyScore":65}
+          ]
+        },
+        {
+          "position": 6,
+          "part": 3,
+          "transcript": "I use the company calendar to organize appointments.",
+          "audioSeconds": 14,
+          "accuracyScore": 77,
+          "fluencyScore": 72,
+          "pronunciationScore": 75,
+          "completenessScore": 73,
+          "prosodyScore": 74,
+          "grammarScore": 79,
+          "vocabularyScore": 77,
+          "relevanceScore": 81,
+          "rawScore": 1,
+          "feedback": "Support the answer with a specific example or time.",
+          "suggestedResponse": "I use the company calendar to organize appointments. It reminds me to check for travel time between meetings.",
+          "wordIssues": [
+            {"word":"calendar","accuracyScore":66}
+          ]
+        },
+        {
+          "position": 7,
+          "part": 3,
+          "transcript": "Our team prefers meeting in the morning.",
+          "audioSeconds": 12,
+          "accuracyScore": 72,
+          "fluencyScore": 67,
+          "pronunciationScore": 70,
+          "completenessScore": 68,
+          "prosodyScore": 69,
+          "grammarScore": 74,
+          "vocabularyScore": 72,
+          "relevanceScore": 76,
+          "rawScore": 1,
+          "feedback": "Support the answer with a specific example or time.",
+          "suggestedResponse": "Our team prefers meeting in the morning. For example, a short meeting at nine leaves time for follow-up.",
+          "wordIssues": [
+            {"word":"follow-up","accuracyScore":61}
+          ]
+        },
+        {
+          "position": 8,
+          "part": 4,
+          "transcript": "Registration opens at eight thirty. You can check in beside the main entrance.",
+          "audioSeconds": 21,
+          "accuracyScore": 73,
+          "fluencyScore": 68,
+          "pronunciationScore": 71,
+          "completenessScore": 78,
+          "prosodyScore": 70,
+          "grammarScore": 75,
+          "vocabularyScore": 73,
+          "relevanceScore": 77,
+          "rawScore": 2,
+          "feedback": "The response includes a clear supporting detail. Keep the pace steady.",
+          "suggestedResponse": "Registration opens at eight thirty. You can check in beside the main entrance.",
+          "wordIssues": [
+            {"word":"registration","accuracyScore":62}
+          ]
+        },
+        {
+          "position": 9,
+          "part": 4,
+          "transcript": "The afternoon workshop is in Room 204. It follows the lunch break at one fifteen.",
+          "audioSeconds": 22,
+          "accuracyScore": 74,
+          "fluencyScore": 69,
+          "pronunciationScore": 72,
+          "completenessScore": 79,
+          "prosodyScore": 71,
+          "grammarScore": 76,
+          "vocabularyScore": 74,
+          "relevanceScore": 78,
+          "rawScore": 2,
+          "feedback": "The response includes a clear supporting detail. Keep the pace steady.",
+          "suggestedResponse": "The afternoon workshop is in Room 204. It follows the lunch break at one fifteen.",
+          "wordIssues": [
+            {"word":"workshop","accuracyScore":63}
+          ]
+        },
+        {
+          "position": 10,
+          "part": 4,
+          "transcript": "There are two sessions for new employees. The first covers payroll, and the second covers safety procedures.",
+          "audioSeconds": 20,
+          "accuracyScore": 75,
+          "fluencyScore": 70,
+          "pronunciationScore": 73,
+          "completenessScore": 80,
+          "prosodyScore": 72,
+          "grammarScore": 77,
+          "vocabularyScore": 75,
+          "relevanceScore": 79,
+          "rawScore": 2,
+          "feedback": "The response includes a clear supporting detail. Keep the pace steady.",
+          "suggestedResponse": "There are two sessions for new employees. The first covers payroll, and the second covers safety procedures.",
+          "wordIssues": [
+            {"word":"procedures","accuracyScore":64}
+          ]
+        },
+        {
+          "position": 11,
+          "part": 5,
+          "transcript": "I would choose flexible work hours. For instance, employees could avoid rush hour while keeping a shared meeting window.",
+          "audioSeconds": 23,
+          "accuracyScore": 76,
+          "fluencyScore": 71,
+          "pronunciationScore": 74,
+          "completenessScore": 81,
+          "prosodyScore": 73,
+          "grammarScore": 78,
+          "vocabularyScore": 76,
+          "relevanceScore": 80,
+          "rawScore": 3,
+          "feedback": "The response includes a clear supporting detail. Keep the pace steady.",
+          "suggestedResponse": "I would choose flexible work hours. For instance, employees could avoid rush hour while keeping a shared meeting window.",
+          "wordIssues": [
+            {"word":"flexible","accuracyScore":65}
+          ]
+        }
+      ]
+    },
+    {
+      "key": "speaking-week-4",
+      "daysAgo": 13,
+      "durationMinutes": 18,
+      "estimatedScore": 130,
+      "summary": "Handles longer prompts with more specific information.",
+      "strengths": ["Organizes details in a logical order"],
+      "improvements": ["Check the accuracy of times, numbers, and names"],
+      "items": [
+        {
+          "position": 1,
+          "part": 1,
+          "transcript": "The staff meeting begins at nine in the conference room.",
+          "audioSeconds": 8,
+          "accuracyScore": 77,
+          "fluencyScore": 72,
+          "pronunciationScore": 75,
+          "completenessScore": 73,
+          "prosodyScore": 74,
+          "grammarScore": 79,
+          "vocabularyScore": 77,
+          "relevanceScore": 81,
+          "rawScore": 2,
+          "feedback": "Finish the description with the location or one visible detail.",
+          "suggestedResponse": "The staff meeting begins at nine in the conference room. Please bring a copy of the updated agenda.",
+          "wordIssues": [
+            {"word":"agenda","accuracyScore":66}
+          ]
+        },
+        {
+          "position": 2,
+          "part": 1,
+          "transcript": "Passengers can pick up their tickets at the service desk.",
+          "audioSeconds": 9,
+          "accuracyScore": 78,
+          "fluencyScore": 73,
+          "pronunciationScore": 76,
+          "completenessScore": 74,
+          "prosodyScore": 75,
+          "grammarScore": 80,
+          "vocabularyScore": 78,
+          "relevanceScore": 82,
+          "rawScore": 2,
+          "feedback": "Finish the description with the location or one visible detail.",
+          "suggestedResponse": "Passengers can pick up their tickets at the service desk. The desk closes fifteen minutes before departure.",
+          "wordIssues": [
+            {"word":"departure","accuracyScore":67}
+          ]
+        },
+        {
+          "position": 3,
+          "part": 2,
+          "transcript": "Two coworkers are standing beside a printer.",
+          "audioSeconds": 12,
+          "accuracyScore": 79,
+          "fluencyScore": 74,
+          "pronunciationScore": 77,
+          "completenessScore": 75,
+          "prosodyScore": 76,
+          "grammarScore": 81,
+          "vocabularyScore": 79,
+          "relevanceScore": 83,
+          "rawScore": 2,
+          "feedback": "Finish the description with the location or one visible detail.",
+          "suggestedResponse": "Two coworkers are standing beside a printer. The person on the left is holding a stack of reports.",
+          "wordIssues": [
+            {"word":"reports","accuracyScore":68}
+          ]
+        },
+        {
+          "position": 4,
+          "part": 2,
+          "transcript": "A customer is speaking to an employee at the counter.",
+          "audioSeconds": 10,
+          "accuracyScore": 80,
+          "fluencyScore": 75,
+          "pronunciationScore": 78,
+          "completenessScore": 76,
+          "prosodyScore": 77,
+          "grammarScore": 82,
+          "vocabularyScore": 80,
+          "relevanceScore": 84,
+          "rawScore": 2,
+          "feedback": "Finish the description with the location or one visible detail.",
+          "suggestedResponse": "A customer is speaking to an employee at the counter. Several packages are stacked behind the employee.",
+          "wordIssues": [
+            {"word":"packages","accuracyScore":69}
+          ]
+        },
+        {
+          "position": 5,
+          "part": 3,
+          "transcript": "I usually take the train to work.",
+          "audioSeconds": 13,
+          "accuracyScore": 81,
+          "fluencyScore": 76,
+          "pronunciationScore": 79,
+          "completenessScore": 77,
+          "prosodyScore": 78,
+          "grammarScore": 83,
+          "vocabularyScore": 81,
+          "relevanceScore": 85,
+          "rawScore": 2,
+          "feedback": "Support the answer with a specific example or time.",
+          "suggestedResponse": "I usually take the train to work. It is more reliable than driving during rush hour.",
+          "wordIssues": [
+            {"word":"reliable","accuracyScore":70}
+          ]
+        },
+        {
+          "position": 6,
+          "part": 3,
+          "transcript": "I use the company calendar to organize appointments. It reminds me to check for travel time between meetings.",
+          "audioSeconds": 20,
+          "accuracyScore": 82,
+          "fluencyScore": 77,
+          "pronunciationScore": 80,
+          "completenessScore": 87,
+          "prosodyScore": 79,
+          "grammarScore": 84,
+          "vocabularyScore": 82,
+          "relevanceScore": 86,
+          "rawScore": 3,
+          "feedback": "The response includes a clear supporting detail. Keep the pace steady.",
+          "suggestedResponse": "I use the company calendar to organize appointments. It reminds me to check for travel time between meetings.",
+          "wordIssues": [
+            {"word":"calendar","accuracyScore":71}
+          ]
+        },
+        {
+          "position": 7,
+          "part": 3,
+          "transcript": "Our team prefers meeting in the morning. For example, a short meeting at nine leaves time for follow-up.",
+          "audioSeconds": 18,
+          "accuracyScore": 77,
+          "fluencyScore": 72,
+          "pronunciationScore": 75,
+          "completenessScore": 82,
+          "prosodyScore": 74,
+          "grammarScore": 79,
+          "vocabularyScore": 77,
+          "relevanceScore": 81,
+          "rawScore": 3,
+          "feedback": "The response includes a clear supporting detail. Keep the pace steady.",
+          "suggestedResponse": "Our team prefers meeting in the morning. For example, a short meeting at nine leaves time for follow-up.",
+          "wordIssues": [
+            {"word":"follow-up","accuracyScore":66}
+          ]
+        },
+        {
+          "position": 8,
+          "part": 4,
+          "transcript": "Registration opens at eight thirty. You can check in beside the main entrance.",
+          "audioSeconds": 21,
+          "accuracyScore": 78,
+          "fluencyScore": 73,
+          "pronunciationScore": 76,
+          "completenessScore": 83,
+          "prosodyScore": 75,
+          "grammarScore": 80,
+          "vocabularyScore": 78,
+          "relevanceScore": 82,
+          "rawScore": 3,
+          "feedback": "The response includes a clear supporting detail. Keep the pace steady.",
+          "suggestedResponse": "Registration opens at eight thirty. You can check in beside the main entrance.",
+          "wordIssues": [
+            {"word":"registration","accuracyScore":67}
+          ]
+        },
+        {
+          "position": 9,
+          "part": 4,
+          "transcript": "The afternoon workshop is in Room 204. It follows the lunch break at one fifteen.",
+          "audioSeconds": 22,
+          "accuracyScore": 79,
+          "fluencyScore": 74,
+          "pronunciationScore": 77,
+          "completenessScore": 84,
+          "prosodyScore": 76,
+          "grammarScore": 81,
+          "vocabularyScore": 79,
+          "relevanceScore": 83,
+          "rawScore": 3,
+          "feedback": "The response includes a clear supporting detail. Keep the pace steady.",
+          "suggestedResponse": "The afternoon workshop is in Room 204. It follows the lunch break at one fifteen.",
+          "wordIssues": [
+            {"word":"workshop","accuracyScore":68}
+          ]
+        },
+        {
+          "position": 10,
+          "part": 4,
+          "transcript": "There are two sessions for new employees. The first covers payroll, and the second covers safety procedures.",
+          "audioSeconds": 20,
+          "accuracyScore": 80,
+          "fluencyScore": 75,
+          "pronunciationScore": 78,
+          "completenessScore": 85,
+          "prosodyScore": 77,
+          "grammarScore": 82,
+          "vocabularyScore": 80,
+          "relevanceScore": 84,
+          "rawScore": 3,
+          "feedback": "The response includes a clear supporting detail. Keep the pace steady.",
+          "suggestedResponse": "There are two sessions for new employees. The first covers payroll, and the second covers safety procedures.",
+          "wordIssues": [
+            {"word":"procedures","accuracyScore":69}
+          ]
+        },
+        {
+          "position": 11,
+          "part": 5,
+          "transcript": "I would choose flexible work hours. For instance, employees could avoid rush hour while keeping a shared meeting window.",
+          "audioSeconds": 23,
+          "accuracyScore": 81,
+          "fluencyScore": 76,
+          "pronunciationScore": 79,
+          "completenessScore": 86,
+          "prosodyScore": 78,
+          "grammarScore": 83,
+          "vocabularyScore": 81,
+          "relevanceScore": 85,
+          "rawScore": 4,
+          "feedback": "The response includes a clear supporting detail. Keep the pace steady.",
+          "suggestedResponse": "I would choose flexible work hours. For instance, employees could avoid rush hour while keeping a shared meeting window.",
+          "wordIssues": [
+            {"word":"flexible","accuracyScore":70}
+          ]
+        }
+      ]
+    },
+    {
+      "key": "speaking-week-5",
+      "daysAgo": 7,
+      "durationMinutes": 19,
+      "estimatedScore": 150,
+      "summary": "Responds clearly to the full task with only minor gaps.",
+      "strengths": ["Uses specific details and clear transitions"],
+      "improvements": ["Refine the weakest supporting example"],
+      "items": [
+        {
+          "position": 1,
+          "part": 1,
+          "transcript": "The staff meeting begins at nine in the conference room.",
+          "audioSeconds": 8,
+          "accuracyScore": 82,
+          "fluencyScore": 77,
+          "pronunciationScore": 80,
+          "completenessScore": 78,
+          "prosodyScore": 79,
+          "grammarScore": 84,
+          "vocabularyScore": 82,
+          "relevanceScore": 86,
+          "rawScore": 2,
+          "feedback": "Finish the description with the location or one visible detail.",
+          "suggestedResponse": "The staff meeting begins at nine in the conference room. Please bring a copy of the updated agenda.",
+          "wordIssues": [
+            {"word":"agenda","accuracyScore":71}
+          ]
+        },
+        {"position":2,"part":1,"transcript":"Passengers can pick up their tickets at the service desk.","audioSeconds":9,"accuracyScore":83,"fluencyScore":78,"pronunciationScore":81,"completenessScore":79,"prosodyScore":80,"grammarScore":85,"vocabularyScore":83,"relevanceScore":87,"rawScore":2,"feedback":"Finish the description with the location or one visible detail.","suggestedResponse":"Passengers can pick up their tickets at the service desk. The desk closes fifteen minutes before departure.","wordIssues":[]},
+        {"position":3,"part":2,"transcript":"Two coworkers are standing beside a printer.","audioSeconds":12,"accuracyScore":84,"fluencyScore":79,"pronunciationScore":82,"completenessScore":80,"prosodyScore":81,"grammarScore":86,"vocabularyScore":84,"relevanceScore":88,"rawScore":2,"feedback":"Finish the description with the location or one visible detail.","suggestedResponse":"Two coworkers are standing beside a printer. The person on the left is holding a stack of reports.","wordIssues":[]},
+        {"position":4,"part":2,"transcript":"A customer is speaking to an employee at the counter. Several packages are stacked behind the employee.","audioSeconds":16,"accuracyScore":85,"fluencyScore":80,"pronunciationScore":83,"completenessScore":90,"prosodyScore":82,"grammarScore":87,"vocabularyScore":85,"relevanceScore":89,"rawScore":3,"feedback":"The response includes a clear supporting detail. Keep the pace steady.","suggestedResponse":"A customer is speaking to an employee at the counter. Several packages are stacked behind the employee.","wordIssues":[]},
+        {"position":5,"part":3,"transcript":"I usually take the train to work. It is more reliable than driving during rush hour.","audioSeconds":19,"accuracyScore":86,"fluencyScore":81,"pronunciationScore":84,"completenessScore":91,"prosodyScore":83,"grammarScore":88,"vocabularyScore":86,"relevanceScore":90,"rawScore":3,"feedback":"The response includes a clear supporting detail. Keep the pace steady.","suggestedResponse":"I usually take the train to work. It is more reliable than driving during rush hour.","wordIssues":[]},
+        {"position":6,"part":3,"transcript":"I use the company calendar to organize appointments. It reminds me to check for travel time between meetings.","audioSeconds":20,"accuracyScore":87,"fluencyScore":82,"pronunciationScore":85,"completenessScore":92,"prosodyScore":84,"grammarScore":89,"vocabularyScore":87,"relevanceScore":91,"rawScore":3,"feedback":"The response includes a clear supporting detail. Keep the pace steady.","suggestedResponse":"I use the company calendar to organize appointments. It reminds me to check for travel time between meetings.","wordIssues":[]},
+        {
+          "position": 7,
+          "part": 3,
+          "transcript": "Our team prefers meeting in the morning. For example, a short meeting at nine leaves time for follow-up.",
+          "audioSeconds": 18,
+          "accuracyScore": 82,
+          "fluencyScore": 77,
+          "pronunciationScore": 80,
+          "completenessScore": 87,
+          "prosodyScore": 79,
+          "grammarScore": 84,
+          "vocabularyScore": 82,
+          "relevanceScore": 86,
+          "rawScore": 3,
+          "feedback": "The response includes a clear supporting detail. Keep the pace steady.",
+          "suggestedResponse": "Our team prefers meeting in the morning. For example, a short meeting at nine leaves time for follow-up.",
+          "wordIssues": [
+            {"word":"follow-up","accuracyScore":71}
+          ]
+        },
+        {"position":8,"part":4,"transcript":"Registration opens at eight thirty. You can check in beside the main entrance.","audioSeconds":21,"accuracyScore":83,"fluencyScore":78,"pronunciationScore":81,"completenessScore":88,"prosodyScore":80,"grammarScore":85,"vocabularyScore":83,"relevanceScore":87,"rawScore":3,"feedback":"The response includes a clear supporting detail. Keep the pace steady.","suggestedResponse":"Registration opens at eight thirty. You can check in beside the main entrance.","wordIssues":[]},
+        {"position":9,"part":4,"transcript":"The afternoon workshop is in Room 204. It follows the lunch break at one fifteen.","audioSeconds":22,"accuracyScore":84,"fluencyScore":79,"pronunciationScore":82,"completenessScore":89,"prosodyScore":81,"grammarScore":86,"vocabularyScore":84,"relevanceScore":88,"rawScore":3,"feedback":"The response includes a clear supporting detail. Keep the pace steady.","suggestedResponse":"The afternoon workshop is in Room 204. It follows the lunch break at one fifteen.","wordIssues":[]},
+        {"position":10,"part":4,"transcript":"There are two sessions for new employees. The first covers payroll, and the second covers safety procedures.","audioSeconds":20,"accuracyScore":85,"fluencyScore":80,"pronunciationScore":83,"completenessScore":90,"prosodyScore":82,"grammarScore":87,"vocabularyScore":85,"relevanceScore":89,"rawScore":3,"feedback":"The response includes a clear supporting detail. Keep the pace steady.","suggestedResponse":"There are two sessions for new employees. The first covers payroll, and the second covers safety procedures.","wordIssues":[]},
+        {"position":11,"part":5,"transcript":"I would choose flexible work hours.","audioSeconds":17,"accuracyScore":86,"fluencyScore":81,"pronunciationScore":84,"completenessScore":82,"prosodyScore":83,"grammarScore":88,"vocabularyScore":86,"relevanceScore":90,"rawScore":3,"feedback":"Support the answer with a specific example or time.","suggestedResponse":"I would choose flexible work hours. For instance, employees could avoid rush hour while keeping a shared meeting window.","wordIssues":[]}
+      ]
+    },
+    {
+      "key": "speaking-week-6",
+      "daysAgo": 1,
+      "durationMinutes": 20,
+      "estimatedScore": 170,
+      "summary": "Produces consistent, well-organized responses across the test.",
+      "strengths": ["Supports key points with precise details"],
+      "improvements": ["Vary sentence structures without losing clarity"],
+      "items": [
+        {"position":1,"part":1,"transcript":"The staff meeting begins at nine in the conference room.","audioSeconds":8,"accuracyScore":87,"fluencyScore":82,"pronunciationScore":85,"completenessScore":83,"prosodyScore":84,"grammarScore":89,"vocabularyScore":87,"relevanceScore":91,"rawScore":2,"feedback":"Finish the description with the location or one visible detail.","suggestedResponse":"The staff meeting begins at nine in the conference room. Please bring a copy of the updated agenda.","wordIssues":[]},
+        {"position":2,"part":1,"transcript":"Passengers can pick up their tickets at the service desk. The desk closes fifteen minutes before departure.","audioSeconds":15,"accuracyScore":88,"fluencyScore":83,"pronunciationScore":86,"completenessScore":93,"prosodyScore":85,"grammarScore":90,"vocabularyScore":88,"relevanceScore":92,"rawScore":3,"feedback":"The response includes a clear supporting detail. Keep the pace steady.","suggestedResponse":"Passengers can pick up their tickets at the service desk. The desk closes fifteen minutes before departure.","wordIssues":[]},
+        {"position":3,"part":2,"transcript":"Two coworkers are standing beside a printer. The person on the left is holding a stack of reports.","audioSeconds":18,"accuracyScore":89,"fluencyScore":84,"pronunciationScore":87,"completenessScore":94,"prosodyScore":86,"grammarScore":91,"vocabularyScore":89,"relevanceScore":93,"rawScore":3,"feedback":"The response includes a clear supporting detail. Keep the pace steady.","suggestedResponse":"Two coworkers are standing beside a printer. The person on the left is holding a stack of reports.","wordIssues":[]},
+        {"position":4,"part":2,"transcript":"A customer is speaking to an employee at the counter. Several packages are stacked behind the employee.","audioSeconds":16,"accuracyScore":90,"fluencyScore":85,"pronunciationScore":88,"completenessScore":95,"prosodyScore":87,"grammarScore":92,"vocabularyScore":90,"relevanceScore":94,"rawScore":3,"feedback":"The response includes a clear supporting detail. Keep the pace steady.","suggestedResponse":"A customer is speaking to an employee at the counter. Several packages are stacked behind the employee.","wordIssues":[]},
+        {"position":5,"part":3,"transcript":"I usually take the train to work. It is more reliable than driving during rush hour.","audioSeconds":19,"accuracyScore":91,"fluencyScore":86,"pronunciationScore":89,"completenessScore":96,"prosodyScore":88,"grammarScore":93,"vocabularyScore":91,"relevanceScore":95,"rawScore":3,"feedback":"The response includes a clear supporting detail. Keep the pace steady.","suggestedResponse":"I usually take the train to work. It is more reliable than driving during rush hour.","wordIssues":[]},
+        {"position":6,"part":3,"transcript":"I use the company calendar to organize appointments. It reminds me to check for travel time between meetings.","audioSeconds":20,"accuracyScore":92,"fluencyScore":87,"pronunciationScore":90,"completenessScore":97,"prosodyScore":89,"grammarScore":94,"vocabularyScore":92,"relevanceScore":96,"rawScore":3,"feedback":"The response includes a clear supporting detail. Keep the pace steady.","suggestedResponse":"I use the company calendar to organize appointments. It reminds me to check for travel time between meetings.","wordIssues":[]},
+        {"position":7,"part":3,"transcript":"Our team prefers meeting in the morning. For example, a short meeting at nine leaves time for follow-up.","audioSeconds":18,"accuracyScore":87,"fluencyScore":82,"pronunciationScore":85,"completenessScore":92,"prosodyScore":84,"grammarScore":89,"vocabularyScore":87,"relevanceScore":91,"rawScore":3,"feedback":"The response includes a clear supporting detail. Keep the pace steady.","suggestedResponse":"Our team prefers meeting in the morning. For example, a short meeting at nine leaves time for follow-up.","wordIssues":[]},
+        {"position":8,"part":4,"transcript":"Registration opens at eight thirty. You can check in beside the main entrance.","audioSeconds":21,"accuracyScore":88,"fluencyScore":83,"pronunciationScore":86,"completenessScore":93,"prosodyScore":85,"grammarScore":90,"vocabularyScore":88,"relevanceScore":92,"rawScore":3,"feedback":"The response includes a clear supporting detail. Keep the pace steady.","suggestedResponse":"Registration opens at eight thirty. You can check in beside the main entrance.","wordIssues":[]},
+        {"position":9,"part":4,"transcript":"The afternoon workshop is in Room 204. It follows the lunch break at one fifteen.","audioSeconds":22,"accuracyScore":89,"fluencyScore":84,"pronunciationScore":87,"completenessScore":94,"prosodyScore":86,"grammarScore":91,"vocabularyScore":89,"relevanceScore":93,"rawScore":3,"feedback":"The response includes a clear supporting detail. Keep the pace steady.","suggestedResponse":"The afternoon workshop is in Room 204. It follows the lunch break at one fifteen.","wordIssues":[]},
+        {"position":10,"part":4,"transcript":"There are two sessions for new employees.","audioSeconds":14,"accuracyScore":90,"fluencyScore":85,"pronunciationScore":88,"completenessScore":86,"prosodyScore":87,"grammarScore":92,"vocabularyScore":90,"relevanceScore":94,"rawScore":2,"feedback":"Support the answer with a specific example or time.","suggestedResponse":"There are two sessions for new employees. The first covers payroll, and the second covers safety procedures.","wordIssues":[]},
+        {"position":11,"part":5,"transcript":"I would choose flexible work hours.","audioSeconds":17,"accuracyScore":91,"fluencyScore":86,"pronunciationScore":89,"completenessScore":87,"prosodyScore":88,"grammarScore":93,"vocabularyScore":91,"relevanceScore":95,"rawScore":4,"feedback":"Support the answer with a specific example or time.","suggestedResponse":"I would choose flexible work hours. For instance, employees could avoid rush hour while keeping a shared meeting window.","wordIssues":[]}
+      ]
+    }
+  ],
+  "writingAttempts": [
+    {
+      "key": "writing-week-1",
+      "daysAgo": 29,
+      "durationMinutes": 55,
+      "estimatedScore": 80,
+      "summary": "Communicates the main idea but needs more complete responses.",
+      "strengths": ["States a recognizable main idea"],
+      "improvements": ["Add one concrete detail to each response"],
+      "questions": [
+        {"position":1,"part":1,"answer":"The clerk is checking the inventory while a coworker labels the boxes.","criterionScore":2,"feedback":"Details are relevant and easy to follow. Check the wording for concision.","suggestedRevision":"The clerk is checking the inventory while a coworker labels the boxes."},
+        {"position":2,"part":1,"answer":"A woman with a suitcase is waiting near the entrance to the station.","criterionScore":2,"feedback":"Details are relevant and easy to follow. Check the wording for concision.","suggestedRevision":"A woman with a suitcase is waiting near the entrance to the station."},
+        {"position":3,"part":1,"answer":"The workers are loading a truck.","criterionScore":1,"feedback":"Describe the action and add one relationship visible in the scene.","suggestedRevision":"The workers are loading boxes onto a truck before the store opens."},
+        {"position":4,"part":1,"answer":"The visitors are looking at the map.","criterionScore":1,"feedback":"Describe the action and add one relationship visible in the scene.","suggestedRevision":"The visitors are looking at the map because the main entrance is closed."},
+        {"position":5,"part":1,"answer":"The man placed a folder on the desk.","criterionScore":1,"feedback":"Describe the action and add one relationship visible in the scene.","suggestedRevision":"The man placed a blue folder on the desk next to the computer."},
+        {"position":6,"part":2,"answer":"Hello, I received your request and can move our meeting to Thursday. Please tell me what time works for you. Thank you.","criterionScore":1,"feedback":"Address the request with a clear next action and deadline.","suggestedRevision":"Hello, I can move our meeting to Thursday at 10 a.m. in Room 302. If that time is inconvenient, I can also book the room at 2 p.m. Please confirm by Wednesday so I can send the invitation. Best regards, Minh"},
+        {"position":7,"part":2,"answer":"Hello, I am sorry that your order arrived late. I can check the shipping record and send you an update.","criterionScore":1,"feedback":"Address the request with a clear next action and deadline.","suggestedRevision":"Hello, I am sorry that your order arrived late. Please send your order number and the delivery date so I can check the shipping record. I will update you by the end of the next business day and explain the available options. Best regards, Minh"},
+        {"position":8,"part":3,"answer":"Companies should offer employees more flexibility. A flexible schedule can make it easier to take public transportation and attend appointments. Managers still need time to meet with everyone. A set meeting time can solve that problem.","criterionScore":1,"feedback":"Develop the opinion with a concrete example and a concluding sentence.","suggestedRevision":"Flexible schedules can make employees more productive without making teamwork harder. For example, a colleague who spends an hour in rush-hour traffic can start earlier and use the time saved for focused work. Teams can preserve coordination by choosing a shared window from ten to three for meetings and customer calls. Managers can then judge the policy by delivery times and service quality instead of office arrival times. Flexibility works best when people know when coworkers are available and what outcomes they are expected to deliver."}
+      ]
+    },
+    {
+      "key": "writing-week-2",
+      "daysAgo": 24,
+      "durationMinutes": 56,
+      "estimatedScore": 90,
+      "summary": "Answers are easier to follow, though supporting details are uneven.",
+      "strengths": ["Uses clearer opening sentences"],
+      "improvements": ["Cover every requested detail before closing"],
+      "questions": [
+        {"position":1,"part":1,"answer":"The clerk is checking the inventory while a coworker labels the boxes.","criterionScore":2,"feedback":"Details are relevant and easy to follow. Check the wording for concision.","suggestedRevision":"The clerk is checking the inventory while a coworker labels the boxes."},
+        {"position":2,"part":1,"answer":"A woman is waiting near the entrance.","criterionScore":1,"feedback":"Describe the action and add one relationship visible in the scene.","suggestedRevision":"A woman with a suitcase is waiting near the entrance to the station."},
+        {"position":3,"part":1,"answer":"The workers are loading a truck.","criterionScore":1,"feedback":"Describe the action and add one relationship visible in the scene.","suggestedRevision":"The workers are loading boxes onto a truck before the store opens."},
+        {"position":4,"part":1,"answer":"The visitors are looking at the map.","criterionScore":1,"feedback":"Describe the action and add one relationship visible in the scene.","suggestedRevision":"The visitors are looking at the map because the main entrance is closed."},
+        {"position":5,"part":1,"answer":"The man placed a folder on the desk.","criterionScore":1,"feedback":"Describe the action and add one relationship visible in the scene.","suggestedRevision":"The man placed a blue folder on the desk next to the computer."},
+        {"position":6,"part":2,"answer":"Hello, I received your request and can move our meeting to Thursday. Please tell me what time works for you. Thank you.","criterionScore":1,"feedback":"Address the request with a clear next action and deadline.","suggestedRevision":"Hello, I can move our meeting to Thursday at 10 a.m. in Room 302. If that time is inconvenient, I can also book the room at 2 p.m. Please confirm by Wednesday so I can send the invitation. Best regards, Minh"},
+        {"position":7,"part":2,"answer":"Hello, I am sorry that your order arrived late. Please send your order number and the delivery date so I can check the shipping record. I will update you by the end of the next business day and explain the available options. Best regards, Minh","criterionScore":2,"feedback":"Details are relevant and easy to follow. Check the wording for concision.","suggestedRevision":"Hello, I am sorry that your order arrived late. Please send your order number and the delivery date so I can check the shipping record. I will update you by the end of the next business day and explain the available options. Best regards, Minh"},
+        {"position":8,"part":3,"answer":"Flexible schedules can make employees more productive without making teamwork harder. For example, a colleague who spends an hour in rush-hour traffic can start earlier and use the time saved for focused work. Teams can preserve coordination by choosing a shared window from ten to three for meetings and customer calls. Managers can then judge the policy by delivery times and service quality instead of office arrival times. Flexibility works best when people know when coworkers are available and what outcomes they are expected to deliver.","criterionScore":2,"feedback":"Details are relevant and easy to follow. Check the wording for concision.","suggestedRevision":"Flexible schedules can make employees more productive without making teamwork harder. For example, a colleague who spends an hour in rush-hour traffic can start earlier and use the time saved for focused work. Teams can preserve coordination by choosing a shared window from ten to three for meetings and customer calls. Managers can then judge the policy by delivery times and service quality instead of office arrival times. Flexibility works best when people know when coworkers are available and what outcomes they are expected to deliver."}
+      ]
+    },
+    {
+      "key": "writing-week-3",
+      "daysAgo": 19,
+      "durationMinutes": 57,
+      "estimatedScore": 110,
+      "summary": "Uses more relevant examples and fewer repeated phrases.",
+      "strengths": ["Stays on topic and supplies useful examples"],
+      "improvements": ["Link explanations with clear transitions"],
+      "questions": [
+        {"position":1,"part":1,"answer":"The clerk is checking the inventory.","criterionScore":2,"feedback":"Describe the action and add one relationship visible in the scene.","suggestedRevision":"The clerk is checking the inventory while a coworker labels the boxes."},
+        {"position":2,"part":1,"answer":"A woman is waiting near the entrance.","criterionScore":2,"feedback":"Describe the action and add one relationship visible in the scene.","suggestedRevision":"A woman with a suitcase is waiting near the entrance to the station."},
+        {"position":3,"part":1,"answer":"The workers are loading a truck.","criterionScore":2,"feedback":"Describe the action and add one relationship visible in the scene.","suggestedRevision":"The workers are loading boxes onto a truck before the store opens."},
+        {"position":4,"part":1,"answer":"The visitors are looking at the map.","criterionScore":2,"feedback":"Describe the action and add one relationship visible in the scene.","suggestedRevision":"The visitors are looking at the map because the main entrance is closed."},
+        {"position":5,"part":1,"answer":"The man placed a blue folder on the desk next to the computer.","criterionScore":3,"feedback":"Details are relevant and easy to follow. Check the wording for concision.","suggestedRevision":"The man placed a blue folder on the desk next to the computer."},
+        {"position":6,"part":2,"answer":"Hello, I can move our meeting to Thursday at 10 a.m. in Room 302. If that time is inconvenient, I can also book the room at 2 p.m. Please confirm by Wednesday so I can send the invitation. Best regards, Minh","criterionScore":3,"feedback":"Details are relevant and easy to follow. Check the wording for concision.","suggestedRevision":"Hello, I can move our meeting to Thursday at 10 a.m. in Room 302. If that time is inconvenient, I can also book the room at 2 p.m. Please confirm by Wednesday so I can send the invitation. Best regards, Minh"},
+        {"position":7,"part":2,"answer":"Hello, I am sorry that your order arrived late. Please send your order number and the delivery date so I can check the shipping record. I will update you by the end of the next business day and explain the available options. Best regards, Minh","criterionScore":3,"feedback":"Details are relevant and easy to follow. Check the wording for concision.","suggestedRevision":"Hello, I am sorry that your order arrived late. Please send your order number and the delivery date so I can check the shipping record. I will update you by the end of the next business day and explain the available options. Best regards, Minh"},
+        {"position":8,"part":3,"answer":"Flexible schedules can make employees more productive without making teamwork harder. For example, a colleague who spends an hour in rush-hour traffic can start earlier and use the time saved for focused work. Teams can preserve coordination by choosing a shared window from ten to three for meetings and customer calls. Managers can then judge the policy by delivery times and service quality instead of office arrival times. Flexibility works best when people know when coworkers are available and what outcomes they are expected to deliver.","criterionScore":3,"feedback":"Details are relevant and easy to follow. Check the wording for concision.","suggestedRevision":"Flexible schedules can make employees more productive without making teamwork harder. For example, a colleague who spends an hour in rush-hour traffic can start earlier and use the time saved for focused work. Teams can preserve coordination by choosing a shared window from ten to three for meetings and customer calls. Managers can then judge the policy by delivery times and service quality instead of office arrival times. Flexibility works best when people know when coworkers are available and what outcomes they are expected to deliver."}
+      ]
+    },
+    {
+      "key": "writing-week-4",
+      "daysAgo": 13,
+      "durationMinutes": 55,
+      "estimatedScore": 130,
+      "summary": "Handles longer prompts with more specific information.",
+      "strengths": ["Organizes details in a logical order"],
+      "improvements": ["Check the accuracy of times, numbers, and names"],
+      "questions": [
+        {"position":1,"part":1,"answer":"The clerk is checking the inventory.","criterionScore":2,"feedback":"Describe the action and add one relationship visible in the scene.","suggestedRevision":"The clerk is checking the inventory while a coworker labels the boxes."},
+        {"position":2,"part":1,"answer":"A woman is waiting near the entrance.","criterionScore":2,"feedback":"Describe the action and add one relationship visible in the scene.","suggestedRevision":"A woman with a suitcase is waiting near the entrance to the station."},
+        {"position":3,"part":1,"answer":"The workers are loading boxes onto a truck before the store opens.","criterionScore":3,"feedback":"Details are relevant and easy to follow. Check the wording for concision.","suggestedRevision":"The workers are loading boxes onto a truck before the store opens."},
+        {"position":4,"part":1,"answer":"The visitors are looking at the map because the main entrance is closed.","criterionScore":3,"feedback":"Details are relevant and easy to follow. Check the wording for concision.","suggestedRevision":"The visitors are looking at the map because the main entrance is closed."},
+        {"position":5,"part":1,"answer":"The man placed a blue folder on the desk next to the computer.","criterionScore":3,"feedback":"Details are relevant and easy to follow. Check the wording for concision.","suggestedRevision":"The man placed a blue folder on the desk next to the computer."},
+        {"position":6,"part":2,"answer":"Hello, I can move our meeting to Thursday at 10 a.m. in Room 302. If that time is inconvenient, I can also book the room at 2 p.m. Please confirm by Wednesday so I can send the invitation. Best regards, Minh","criterionScore":3,"feedback":"Details are relevant and easy to follow. Check the wording for concision.","suggestedRevision":"Hello, I can move our meeting to Thursday at 10 a.m. in Room 302. If that time is inconvenient, I can also book the room at 2 p.m. Please confirm by Wednesday so I can send the invitation. Best regards, Minh"},
+        {"position":7,"part":2,"answer":"Hello, I am sorry that your order arrived late. Please send your order number and the delivery date so I can check the shipping record. I will update you by the end of the next business day and explain the available options. Best regards, Minh","criterionScore":3,"feedback":"Details are relevant and easy to follow. Check the wording for concision.","suggestedRevision":"Hello, I am sorry that your order arrived late. Please send your order number and the delivery date so I can check the shipping record. I will update you by the end of the next business day and explain the available options. Best regards, Minh"},
+        {"position":8,"part":3,"answer":"Companies should offer employees more flexibility. A flexible schedule can make it easier to take public transportation and attend appointments. Managers still need time to meet with everyone. A set meeting time can solve that problem.","criterionScore":2,"feedback":"Develop the opinion with a concrete example and a concluding sentence.","suggestedRevision":"Flexible schedules can make employees more productive without making teamwork harder. For example, a colleague who spends an hour in rush-hour traffic can start earlier and use the time saved for focused work. Teams can preserve coordination by choosing a shared window from ten to three for meetings and customer calls. Managers can then judge the policy by delivery times and service quality instead of office arrival times. Flexibility works best when people know when coworkers are available and what outcomes they are expected to deliver."}
+      ]
+    },
+    {
+      "key": "writing-week-5",
+      "daysAgo": 7,
+      "durationMinutes": 56,
+      "estimatedScore": 150,
+      "summary": "Responds clearly to the full task with only minor gaps.",
+      "strengths": ["Uses specific details and clear transitions"],
+      "improvements": ["Refine the weakest supporting example"],
+      "questions": [
+        {"position":1,"part":1,"answer":"The clerk is checking the inventory while a coworker labels the boxes.","criterionScore":3,"feedback":"Details are relevant and easy to follow. Check the wording for concision.","suggestedRevision":"The clerk is checking the inventory while a coworker labels the boxes."},
+        {"position":2,"part":1,"answer":"A woman with a suitcase is waiting near the entrance to the station.","criterionScore":3,"feedback":"Details are relevant and easy to follow. Check the wording for concision.","suggestedRevision":"A woman with a suitcase is waiting near the entrance to the station."},
+        {"position":3,"part":1,"answer":"The workers are loading boxes onto a truck before the store opens.","criterionScore":3,"feedback":"Details are relevant and easy to follow. Check the wording for concision.","suggestedRevision":"The workers are loading boxes onto a truck before the store opens."},
+        {"position":4,"part":1,"answer":"The visitors are looking at the map because the main entrance is closed.","criterionScore":3,"feedback":"Details are relevant and easy to follow. Check the wording for concision.","suggestedRevision":"The visitors are looking at the map because the main entrance is closed."},
+        {"position":5,"part":1,"answer":"The man placed a blue folder on the desk next to the computer.","criterionScore":3,"feedback":"Details are relevant and easy to follow. Check the wording for concision.","suggestedRevision":"The man placed a blue folder on the desk next to the computer."},
+        {"position":6,"part":2,"answer":"Hello, I can move our meeting to Thursday at 10 a.m. in Room 302. If that time is inconvenient, I can also book the room at 2 p.m. Please confirm by Wednesday so I can send the invitation. Best regards, Minh","criterionScore":4,"feedback":"Details are relevant and easy to follow. Check the wording for concision.","suggestedRevision":"Hello, I can move our meeting to Thursday at 10 a.m. in Room 302. If that time is inconvenient, I can also book the room at 2 p.m. Please confirm by Wednesday so I can send the invitation. Best regards, Minh"},
+        {"position":7,"part":2,"answer":"Hello, I am sorry that your order arrived late. I can check the shipping record and send you an update.","criterionScore":3,"feedback":"Address the request with a clear next action and deadline.","suggestedRevision":"Hello, I am sorry that your order arrived late. Please send your order number and the delivery date so I can check the shipping record. I will update you by the end of the next business day and explain the available options. Best regards, Minh"},
+        {"position":8,"part":3,"answer":"Companies should offer employees more flexibility. A flexible schedule can make it easier to take public transportation and attend appointments. Managers still need time to meet with everyone. A set meeting time can solve that problem.","criterionScore":4,"feedback":"Develop the opinion with a concrete example and a concluding sentence.","suggestedRevision":"Flexible schedules can make employees more productive without making teamwork harder. For example, a colleague who spends an hour in rush-hour traffic can start earlier and use the time saved for focused work. Teams can preserve coordination by choosing a shared window from ten to three for meetings and customer calls. Managers can then judge the policy by delivery times and service quality instead of office arrival times. Flexibility works best when people know when coworkers are available and what outcomes they are expected to deliver."}
+      ]
+    },
+    {
+      "key": "writing-week-6",
+      "daysAgo": 1,
+      "durationMinutes": 57,
+      "estimatedScore": 170,
+      "summary": "Produces consistent, well-organized responses across the test.",
+      "strengths": ["Supports key points with precise details"],
+      "improvements": ["Vary sentence structures without losing clarity"],
+      "questions": [
+        {"position":1,"part":1,"answer":"The clerk is checking the inventory while a coworker labels the boxes.","criterionScore":3,"feedback":"Details are relevant and easy to follow. Check the wording for concision.","suggestedRevision":"The clerk is checking the inventory while a coworker labels the boxes."},
+        {"position":2,"part":1,"answer":"A woman with a suitcase is waiting near the entrance to the station.","criterionScore":3,"feedback":"Details are relevant and easy to follow. Check the wording for concision.","suggestedRevision":"A woman with a suitcase is waiting near the entrance to the station."},
+        {"position":3,"part":1,"answer":"The workers are loading boxes onto a truck before the store opens.","criterionScore":3,"feedback":"Details are relevant and easy to follow. Check the wording for concision.","suggestedRevision":"The workers are loading boxes onto a truck before the store opens."},
+        {"position":4,"part":1,"answer":"The visitors are looking at the map because the main entrance is closed.","criterionScore":3,"feedback":"Details are relevant and easy to follow. Check the wording for concision.","suggestedRevision":"The visitors are looking at the map because the main entrance is closed."},
+        {"position":5,"part":1,"answer":"The man placed a blue folder on the desk next to the computer.","criterionScore":3,"feedback":"Details are relevant and easy to follow. Check the wording for concision.","suggestedRevision":"The man placed a blue folder on the desk next to the computer."},
+        {"position":6,"part":2,"answer":"Hello, I received your request and can move our meeting to Thursday. Please tell me what time works for you. Thank you.","criterionScore":3,"feedback":"Address the request with a clear next action and deadline.","suggestedRevision":"Hello, I can move our meeting to Thursday at 10 a.m. in Room 302. If that time is inconvenient, I can also book the room at 2 p.m. Please confirm by Wednesday so I can send the invitation. Best regards, Minh"},
+        {"position":7,"part":2,"answer":"Hello, I am sorry that your order arrived late. Please send your order number and the delivery date so I can check the shipping record. I will update you by the end of the next business day and explain the available options. Best regards, Minh","criterionScore":4,"feedback":"Details are relevant and easy to follow. Check the wording for concision.","suggestedRevision":"Hello, I am sorry that your order arrived late. Please send your order number and the delivery date so I can check the shipping record. I will update you by the end of the next business day and explain the available options. Best regards, Minh"},
+        {"position":8,"part":3,"answer":"Flexible schedules can make employees more productive without making teamwork harder. For example, a colleague who spends an hour in rush-hour traffic can start earlier and use the time saved for focused work. Teams can preserve coordination by choosing a shared window from ten to three for meetings and customer calls. Managers can then judge the policy by delivery times and service quality instead of office arrival times. Flexibility works best when people know when coworkers are available and what outcomes they are expected to deliver.","criterionScore":5,"feedback":"Details are relevant and easy to follow. Check the wording for concision.","suggestedRevision":"Flexible schedules can make employees more productive without making teamwork harder. For example, a colleague who spends an hour in rush-hour traffic can start earlier and use the time saved for focused work. Teams can preserve coordination by choosing a shared window from ten to three for meetings and customer calls. Managers can then judge the policy by delivery times and service quality instead of office arrival times. Flexibility works best when people know when coworkers are available and what outcomes they are expected to deliver."}
+      ]
+    }
+  ],
+  "customFlashcardDecks": [
+    {
+      "slug": "demo-profile-office",
+      "title": "Office Follow-up Vocabulary",
+      "description": "Practical TOEIC vocabulary for meetings, task ownership, and training.",
+      "category": "office",
+      "targetScore": "750-850",
+      "estimatedMinutes": 8,
+      "cards": [
+        {"ordinal":1,"term":"follow up","phonetic":"/ˈfɑː.loʊ ʌp/","partOfSpeech":"verb","meaningVi":"theo doi sau khi lien he","exampleEn":"I will follow up with the supplier tomorrow.","exampleVi":"Toi se lien he lai voi nha cung cap vao ngay mai.","collocations":["follow up with"],"toeicPart":"Part 5 / Part 7","level":"B1"},
+        {"ordinal":2,"term":"meeting minutes","phonetic":"/ˈmiː.t̬ɪŋ ˈmɪn.ɪts/","partOfSpeech":"noun","meaningVi":"bien ban cuoc hop","exampleEn":"Please circulate the meeting minutes by Friday.","exampleVi":"Vui long gui bien ban cuoc hop truoc thu Sau.","collocations":["circulate meeting minutes"],"toeicPart":"Part 5 / Part 7","level":"B2"},
+        {"ordinal":3,"term":"handover","phonetic":"/ˈhændˌoʊ.vɚ/","partOfSpeech":"noun","meaningVi":"viec ban giao","exampleEn":"The outgoing manager prepared a handover checklist.","exampleVi":"Quan ly sap roi vi tri da chuan bi danh sach ban giao.","collocations":["handover checklist"],"toeicPart":"Part 5 / Part 7","level":"B2"},
+        {"ordinal":4,"term":"workload","phonetic":"/ˈwɝːk.loʊd/","partOfSpeech":"noun","meaningVi":"khoi luong cong viec","exampleEn":"The team shares the workload during peak season.","exampleVi":"Nhom chia se khoi luong cong viec trong mua cao diem.","collocations":["manage the workload"],"toeicPart":"Part 5 / Part 7","level":"B1"},
+        {"ordinal":5,"term":"deadline","phonetic":"/ˈded.laɪn/","partOfSpeech":"noun","meaningVi":"han chot","exampleEn":"We moved the deadline to next Tuesday.","exampleVi":"Chung toi doi han chot sang thu Ba tuan toi.","collocations":["meet a deadline"],"toeicPart":"Part 5 / Part 7","level":"B1"},
+        {"ordinal":6,"term":"reschedule","phonetic":"/ˌriːˈskedʒ.uːl/","partOfSpeech":"verb","meaningVi":"doi lich","exampleEn":"Could we reschedule the training for next week?","exampleVi":"Chung ta co the doi lich dao tao sang tuan toi khong?","collocations":["reschedule a meeting"],"toeicPart":"Part 5 / Part 7","level":"B2"},
+        {"ordinal":7,"term":"action item","phonetic":"/ˈæk.ʃən ˈaɪ.t̬əm/","partOfSpeech":"noun","meaningVi":"muc viec can thuc hien","exampleEn":"Every action item has an owner and a due date.","exampleVi":"Moi viec can lam deu co nguoi phu trach va han chot.","collocations":["assign an action item"],"toeicPart":"Part 5 / Part 7","level":"B2"},
+        {"ordinal":8,"term":"onboarding","phonetic":"/ˈɑːnˌbɔːr.dɪŋ/","partOfSpeech":"noun","meaningVi":"quy trinh hoi nhap","exampleEn":"New hires complete onboarding in their first week.","exampleVi":"Nhan vien moi hoan thanh quy trinh hoi nhap trong tuan dau.","collocations":["onboarding process"],"toeicPart":"Part 5 / Part 7","level":"C1"}
+      ]
+    },
+    {
+      "slug": "demo-profile-travel",
+      "title": "Business Travel Essentials",
+      "description": "Useful language for business trips, bookings, and expense claims.",
+      "category": "travel",
+      "targetScore": "750-850",
+      "estimatedMinutes": 8,
+      "cards": [
+        {"ordinal":1,"term":"boarding pass","phonetic":"/ˈbɔːr.dɪŋ pæs/","partOfSpeech":"noun","meaningVi":"the len may bay","exampleEn":"Show your boarding pass at gate twelve.","exampleVi":"Hay xuat trinh the len may bay tai cua so muoi hai.","collocations":["print a boarding pass"],"toeicPart":"Part 3 / Part 7","level":"B1"},
+        {"ordinal":2,"term":"layover","phonetic":"/ˈleɪˌoʊ.vɚ/","partOfSpeech":"noun","meaningVi":"thoi gian cho chuyen bay noi tiep","exampleEn":"We have a two-hour layover in Singapore.","exampleVi":"Chung toi cho chuyen bay noi tiep hai gio o Singapore.","collocations":["overnight layover"],"toeicPart":"Part 3 / Part 7","level":"B2"},
+        {"ordinal":3,"term":"carry-on","phonetic":"/ˈker.i.ɑːn/","partOfSpeech":"noun","meaningVi":"hanh ly xach tay","exampleEn":"Your carry-on must fit under the seat.","exampleVi":"Hanh ly xach tay phai vua ben duoi ghe.","collocations":["carry-on allowance"],"toeicPart":"Part 3 / Part 7","level":"B2"},
+        {"ordinal":4,"term":"shuttle","phonetic":"/ˈʃʌt̬.əl/","partOfSpeech":"noun","meaningVi":"xe dua don","exampleEn":"The airport shuttle runs every thirty minutes.","exampleVi":"Xe dua don san bay chay moi ba muoi phut.","collocations":["airport shuttle"],"toeicPart":"Part 3 / Part 7","level":"B1"},
+        {"ordinal":5,"term":"reservation","phonetic":"/ˌrez.ɚˈveɪ.ʃən/","partOfSpeech":"noun","meaningVi":"viec dat cho","exampleEn":"I called the hotel to confirm our reservation.","exampleVi":"Toi goi cho khach san de xac nhan dat cho.","collocations":["confirm a reservation"],"toeicPart":"Part 3 / Part 7","level":"B1"},
+        {"ordinal":6,"term":"departure lounge","phonetic":"/dɪˈpɑːr.tʃɚ laʊndʒ/","partOfSpeech":"noun","meaningVi":"phong cho khoi hanh","exampleEn":"Passengers waited in the departure lounge.","exampleVi":"Hanh khach doi trong phong cho khoi hanh.","collocations":["access the departure lounge"],"toeicPart":"Part 3 / Part 7","level":"B2"},
+        {"ordinal":7,"term":"travel voucher","phonetic":"/ˈtræv.əl ˈvaʊ.tʃɚ/","partOfSpeech":"noun","meaningVi":"phieu du lich","exampleEn":"The airline issued a travel voucher after the delay.","exampleVi":"Hang hang khong cap phieu du lich sau khi chuyen bay bi tre.","collocations":["redeem a travel voucher"],"toeicPart":"Part 3 / Part 7","level":"B2"},
+        {"ordinal":8,"term":"reimbursement","phonetic":"/ˌriː.ɪmˈbɝːs.mənt/","partOfSpeech":"noun","meaningVi":"khoan hoan tra","exampleEn":"Submit receipts to request reimbursement.","exampleVi":"Hay nop hoa don de yeu cau hoan tra chi phi.","collocations":["request reimbursement"],"toeicPart":"Part 3 / Part 7","level":"C1"}
+      ]
+    }
+  ],
+  "flashcardProgress": [
+    {"deckSlug":"office-operations","cardOrdinal":1,"status":"mastered","starred":true,"reviewCount":7,"daysAgo":1},
+    {"deckSlug":"office-operations","cardOrdinal":2,"status":"review","starred":false,"reviewCount":4,"daysAgo":2},
+    {"deckSlug":"office-operations","cardOrdinal":3,"status":"learning","starred":false,"reviewCount":1,"daysAgo":3},
+    {"deckSlug":"office-operations","cardOrdinal":4,"status":"new","starred":true,"reviewCount":0,"daysAgo":7},
+    {"deckSlug":"office-operations","cardOrdinal":5,"status":"mastered","starred":false,"reviewCount":7,"daysAgo":5},
+    {"deckSlug":"office-operations","cardOrdinal":6,"status":"review","starred":false,"reviewCount":5,"daysAgo":6},
+    {"deckSlug":"office-operations","cardOrdinal":7,"status":"learning","starred":true,"reviewCount":1,"daysAgo":1},
+    {"deckSlug":"office-operations","cardOrdinal":8,"status":"new","starred":false,"reviewCount":0,"daysAgo":7},
+    {"deckSlug":"contracts-negotiation","cardOrdinal":1,"status":"review","starred":false,"reviewCount":3,"daysAgo":2},
+    {"deckSlug":"contracts-negotiation","cardOrdinal":2,"status":"learning","starred":false,"reviewCount":2,"daysAgo":3},
+    {"deckSlug":"contracts-negotiation","cardOrdinal":3,"status":"new","starred":true,"reviewCount":0,"daysAgo":8},
+    {"deckSlug":"contracts-negotiation","cardOrdinal":4,"status":"mastered","starred":false,"reviewCount":8,"daysAgo":5},
+    {"deckSlug":"contracts-negotiation","cardOrdinal":5,"status":"review","starred":false,"reviewCount":4,"daysAgo":6},
+    {"deckSlug":"contracts-negotiation","cardOrdinal":6,"status":"learning","starred":true,"reviewCount":2,"daysAgo":1},
+    {"deckSlug":"contracts-negotiation","cardOrdinal":7,"status":"new","starred":false,"reviewCount":0,"daysAgo":8},
+    {"deckSlug":"contracts-negotiation","cardOrdinal":8,"status":"mastered","starred":false,"reviewCount":8,"daysAgo":3},
+    {"deckSlug":"finance-accounting","cardOrdinal":1,"status":"learning","starred":false,"reviewCount":1,"daysAgo":3},
+    {"deckSlug":"finance-accounting","cardOrdinal":2,"status":"new","starred":true,"reviewCount":0,"daysAgo":9},
+    {"deckSlug":"finance-accounting","cardOrdinal":3,"status":"mastered","starred":false,"reviewCount":9,"daysAgo":5},
+    {"deckSlug":"finance-accounting","cardOrdinal":4,"status":"review","starred":false,"reviewCount":3,"daysAgo":6},
+    {"deckSlug":"finance-accounting","cardOrdinal":5,"status":"learning","starred":true,"reviewCount":1,"daysAgo":1},
+    {"deckSlug":"finance-accounting","cardOrdinal":6,"status":"new","starred":false,"reviewCount":0,"daysAgo":9},
+    {"deckSlug":"finance-accounting","cardOrdinal":7,"status":"mastered","starred":false,"reviewCount":9,"daysAgo":3},
+    {"deckSlug":"finance-accounting","cardOrdinal":8,"status":"review","starred":true,"reviewCount":4,"daysAgo":4},
+    {"deckSlug":"travel-hospitality","cardOrdinal":1,"status":"new","starred":true,"reviewCount":0,"daysAgo":10},
+    {"deckSlug":"travel-hospitality","cardOrdinal":2,"status":"mastered","starred":false,"reviewCount":10,"daysAgo":5},
+    {"deckSlug":"travel-hospitality","cardOrdinal":3,"status":"review","starred":false,"reviewCount":5,"daysAgo":6},
+    {"deckSlug":"travel-hospitality","cardOrdinal":4,"status":"learning","starred":true,"reviewCount":2,"daysAgo":1},
+    {"deckSlug":"travel-hospitality","cardOrdinal":5,"status":"new","starred":false,"reviewCount":0,"daysAgo":10},
+    {"deckSlug":"travel-hospitality","cardOrdinal":6,"status":"mastered","starred":false,"reviewCount":10,"daysAgo":3},
+    {"deckSlug":"travel-hospitality","cardOrdinal":7,"status":"review","starred":true,"reviewCount":3,"daysAgo":4},
+    {"deckSlug":"travel-hospitality","cardOrdinal":8,"status":"learning","starred":false,"reviewCount":2,"daysAgo":5},
+    {"deckSlug":"marketing-sales","cardOrdinal":1,"status":"mastered","starred":false,"reviewCount":7,"daysAgo":5},
+    {"deckSlug":"marketing-sales","cardOrdinal":2,"status":"review","starred":false,"reviewCount":4,"daysAgo":6},
+    {"deckSlug":"marketing-sales","cardOrdinal":3,"status":"learning","starred":true,"reviewCount":1,"daysAgo":1},
+    {"deckSlug":"marketing-sales","cardOrdinal":4,"status":"new","starred":false,"reviewCount":0,"daysAgo":7},
+    {"deckSlug":"marketing-sales","cardOrdinal":5,"status":"mastered","starred":false,"reviewCount":7,"daysAgo":3},
+    {"deckSlug":"marketing-sales","cardOrdinal":6,"status":"review","starred":true,"reviewCount":5,"daysAgo":4},
+    {"deckSlug":"marketing-sales","cardOrdinal":7,"status":"learning","starred":false,"reviewCount":1,"daysAgo":5},
+    {"deckSlug":"marketing-sales","cardOrdinal":8,"status":"new","starred":false,"reviewCount":0,"daysAgo":7},
+    {"deckSlug":"hr-recruitment","cardOrdinal":1,"status":"review","starred":false,"reviewCount":3,"daysAgo":6},
+    {"deckSlug":"hr-recruitment","cardOrdinal":2,"status":"learning","starred":true,"reviewCount":2,"daysAgo":1},
+    {"deckSlug":"hr-recruitment","cardOrdinal":3,"status":"new","starred":false,"reviewCount":0,"daysAgo":8},
+    {"deckSlug":"hr-recruitment","cardOrdinal":4,"status":"mastered","starred":false,"reviewCount":8,"daysAgo":3},
+    {"deckSlug":"hr-recruitment","cardOrdinal":5,"status":"review","starred":true,"reviewCount":4,"daysAgo":4},
+    {"deckSlug":"hr-recruitment","cardOrdinal":6,"status":"learning","starred":false,"reviewCount":2,"daysAgo":5},
+    {"deckSlug":"hr-recruitment","cardOrdinal":7,"status":"new","starred":false,"reviewCount":0,"daysAgo":8},
+    {"deckSlug":"hr-recruitment","cardOrdinal":8,"status":"mastered","starred":true,"reviewCount":8,"daysAgo":1},
+    {"deckSlug":"demo-profile-office","cardOrdinal":1,"status":"learning","starred":true,"reviewCount":1,"daysAgo":1},
+    {"deckSlug":"demo-profile-office","cardOrdinal":2,"status":"new","starred":false,"reviewCount":0,"daysAgo":9},
+    {"deckSlug":"demo-profile-office","cardOrdinal":3,"status":"mastered","starred":false,"reviewCount":9,"daysAgo":3},
+    {"deckSlug":"demo-profile-office","cardOrdinal":4,"status":"review","starred":true,"reviewCount":3,"daysAgo":4},
+    {"deckSlug":"demo-profile-office","cardOrdinal":5,"status":"learning","starred":false,"reviewCount":1,"daysAgo":5},
+    {"deckSlug":"demo-profile-office","cardOrdinal":6,"status":"new","starred":false,"reviewCount":0,"daysAgo":9},
+    {"deckSlug":"demo-profile-office","cardOrdinal":7,"status":"mastered","starred":true,"reviewCount":9,"daysAgo":1},
+    {"deckSlug":"demo-profile-office","cardOrdinal":8,"status":"review","starred":false,"reviewCount":4,"daysAgo":2},
+    {"deckSlug":"demo-profile-travel","cardOrdinal":1,"status":"new","starred":false,"reviewCount":0,"daysAgo":10},
+    {"deckSlug":"demo-profile-travel","cardOrdinal":2,"status":"mastered","starred":false,"reviewCount":10,"daysAgo":3},
+    {"deckSlug":"demo-profile-travel","cardOrdinal":3,"status":"review","starred":true,"reviewCount":5,"daysAgo":4},
+    {"deckSlug":"demo-profile-travel","cardOrdinal":4,"status":"learning","starred":false,"reviewCount":2,"daysAgo":5},
+    {"deckSlug":"demo-profile-travel","cardOrdinal":5,"status":"new","starred":false,"reviewCount":0,"daysAgo":10},
+    {"deckSlug":"demo-profile-travel","cardOrdinal":6,"status":"mastered","starred":true,"reviewCount":10,"daysAgo":1},
+    {"deckSlug":"demo-profile-travel","cardOrdinal":7,"status":"review","starred":false,"reviewCount":3,"daysAgo":2},
+    {"deckSlug":"demo-profile-travel","cardOrdinal":8,"status":"learning","starred":false,"reviewCount":2,"daysAgo":3}
+  ],
+  "flashcardMatchRecords": [
+    {"deckSlug":"office-operations","bestTimeMs":22600,"bestCombo":8,"playCount":2,"daysAgo":1},
+    {"deckSlug":"contracts-negotiation","bestTimeMs":23870,"bestCombo":7,"playCount":3,"daysAgo":2},
+    {"deckSlug":"finance-accounting","bestTimeMs":25140,"bestCombo":6,"playCount":4,"daysAgo":3},
+    {"deckSlug":"travel-hospitality","bestTimeMs":26410,"bestCombo":5,"playCount":5,"daysAgo":4},
+    {"deckSlug":"marketing-sales","bestTimeMs":27680,"bestCombo":8,"playCount":6,"daysAgo":5},
+    {"deckSlug":"hr-recruitment","bestTimeMs":28950,"bestCombo":7,"playCount":2,"daysAgo":6},
+    {"deckSlug":"demo-profile-office","bestTimeMs":30220,"bestCombo":6,"playCount":3,"daysAgo":7},
+    {"deckSlug":"demo-profile-travel","bestTimeMs":31490,"bestCombo":5,"playCount":4,"daysAgo":1}
+  ]
+}

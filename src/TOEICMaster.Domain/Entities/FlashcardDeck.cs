@@ -177,21 +177,40 @@ public sealed class FlashcardDeck
         var slug = $"{Slugify(cleanTitle)}-{suffix}";
         var estimatedMinutes = Math.Max(2, (int)Math.Ceiling(cards.Count * 0.8));
 
+        return CreateCustom(deckId, ownerUserId, slug, cleanTitle, cleanDescription,
+            FlashcardCategories.Custom, "Personal", estimatedMinutes,
+            cards.Select(input => (Guid.NewGuid(), input)).ToArray(), nowUtc);
+    }
+
+    public static FlashcardDeck CreateCustom(Guid id, Guid ownerUserId, string slug, string title,
+        string description, string category, string targetScore, int estimatedMinutes,
+        IReadOnlyList<(Guid CardId, FlashcardCardInput Input)> cards, DateTimeOffset nowUtc)
+    {
+        ArgumentOutOfRangeException.ThrowIfEqual(id, Guid.Empty);
+        ArgumentOutOfRangeException.ThrowIfEqual(ownerUserId, Guid.Empty);
+        ArgumentException.ThrowIfNullOrWhiteSpace(slug);
+        ArgumentException.ThrowIfNullOrWhiteSpace(title);
+        ArgumentNullException.ThrowIfNull(cards);
+        if (cards.Count is < 1 or > MaxCardsPerDeck)
+            throw new ArgumentOutOfRangeException(nameof(cards));
+        if (!FlashcardCategories.Allowed.Contains(category))
+            throw new ArgumentException("Unknown flashcard category.", nameof(category));
+
         var deck = new FlashcardDeck(
-            deckId,
+            id,
             ownerUserId,
-            slug,
-            cleanTitle,
-            cleanDescription,
-            FlashcardCategories.Custom,
-            "Personal",
+            slug.Trim().ToLowerInvariant(),
+            title.Trim(),
+            description.Trim(),
+            category.ToLowerInvariant(),
+            targetScore.Trim(),
             estimatedMinutes,
             nowUtc,
             nowUtc);
 
         for (var i = 0; i < cards.Count; i++)
         {
-            deck._cards.Add(FlashcardCard.Create(Guid.NewGuid(), deck.Id, i + 1, cards[i]));
+            deck._cards.Add(FlashcardCard.Create(cards[i].CardId, deck.Id, i + 1, cards[i].Input));
         }
 
         return deck;
@@ -294,8 +313,9 @@ public sealed class FlashcardDeck
 
 public sealed class FlashcardCard
 {
-    private static readonly IReadOnlySet<string> AllowedLevels = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+    public static readonly IReadOnlySet<string> AllowedLevels = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
     {
+        "A2",
         "B1",
         "B2",
         "C1"
