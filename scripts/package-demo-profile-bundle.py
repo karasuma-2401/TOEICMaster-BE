@@ -137,7 +137,10 @@ def validate_attempts(dataset, name, minimum, parts=()):
                 validate_speaking(item, part, item_path)
             else:
                 shape(item, item_path, 'position part answer criterionScore feedback suggestedRevision')
-                require(text(item.get('answer')) and text(item.get('suggestedRevision'), 1500) and
+                answer = item.get('answer')
+                require(text(answer) and len(answer.encode('utf-16-le', errors='surrogatepass')) <= 2 * 12_000,
+                        item_path, 'Writing answers must be nonblank and at most 12,000 characters')
+                require(text(item.get('suggestedRevision'), 1500) and
                         int_in(item.get('criterionScore'), 0, part + 2), item_path, 'invalid Writing response or criterion score')
 
 

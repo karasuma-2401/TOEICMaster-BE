@@ -6,6 +6,8 @@ Use this runbook to add repeatable activity for a dedicated demo learner without
 
 - Use a compatible backend checkout and a PostgreSQL database with all required migrations already applied.
 - Publish at least one complete L&R exam revision with 200 questions and a score profile covering both sections, one full 11-question Speaking test, and one full eight-question Writing test with frozen question snapshots.
+- For L&R, the seed uses the newest eligible published revision whose real score conversions produce nondecreasing total scores and a higher latest score than earliest score.
+- If no eligible revision produces that progression, publish one with a suitable score profile before retrying; the seed writes nothing when it cannot seed the L&R history.
 - Check that the published tests' required media already resolves in the intended environment before the demo.
 - Use a dedicated test or demo learner email, not a real learner or staff account.
 - For an existing account, the role must be `User`, the account must be active, and its email must be verified; the seed leaves all account settings and credentials intact.
@@ -14,7 +16,10 @@ Use this runbook to add repeatable activity for a dedicated demo learner without
 For local use, point `TOEICMASTER_SEED_ENV_FILE` to your local backend configuration and confirm `ConnectionStrings__Postgres` targets the intended local database.
 For Neon, use a separate private configuration file for the approved demo branch and verify its host, branch and database with the operator before running; never target production.
 Do not run migrations as part of this operation or copy a connection string into the command line, this runbook or the bundle.
-Inherited process variables and command-line settings take precedence over the selected file; check or unset any conflicting overrides first.
+An explicitly selected file must define a nonblank PostgreSQL connection string using `DATABASE_CONNECTION_STRING`, `ConnectionStrings__Postgres`, or `ConnectionStrings:Postgres`.
+The seed stops before accessing PostgreSQL if the selected file has no target or a process variable or command-line argument specifies a different connection string.
+Remove conflicting overrides before running the seed.
+For non-database settings such as `DemoProfileSeed:*`, command-line arguments still override process variables, which override the selected file.
 
 ## Run From the Repository
 

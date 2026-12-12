@@ -4,10 +4,13 @@ namespace TOEICMaster.Api.Configuration;
 
 public static class DotEnvConfiguration
 {
+    internal const string PostgresKey = "ConnectionStrings:Postgres";
+    private const string DatabaseConnectionStringAlias = "DATABASE_CONNECTION_STRING";
+
     private static readonly IReadOnlyDictionary<string, string> KeyMappings =
         new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
         {
-            ["DATABASE_CONNECTION_STRING"] = "ConnectionStrings:Postgres",
+            [DatabaseConnectionStringAlias] = PostgresKey,
             ["JWT_SIGNING_KEY"] = "Jwt:SigningKey",
             ["GOOGLE_CLIENT_ID"] = "Google:ClientId",
             ["EMAIL_VERIFICATION_HASH_KEY"] = "EmailVerification:HashKey",
@@ -54,7 +57,35 @@ public static class DotEnvConfiguration
     }
 
     public static IConfigurationBuilder AddToeicMasterDotEnvFile(this IConfigurationBuilder configuration,
-        string path)
+        string path) => configuration.AddInMemoryCollection(ReadFile(path));
+
+    internal static void AddDemoProfileSeedConfiguration(this IConfigurationBuilder configuration, string path, string[] args)
+    {
+        if (!File.Exists(path))
+            throw new InvalidOperationException("TOEICMASTER_SEED_ENV_FILE must point to an existing configuration file.");
+
+        var values = ReadFile(path);
+        if (!values.TryGetValue(PostgresKey, out var target) || string.IsNullOrWhiteSpace(target))
+            throw new InvalidOperationException("TOEICMASTER_SEED_ENV_FILE must define a nonblank PostgreSQL connection string.");
+
+        using var environment = new ConfigurationManager();
+        environment.AddEnvironmentVariables();
+        using var commandLine = new ConfigurationManager();
+        commandLine.AddCommandLine(args);
+        if (HasConflictingTarget(environment, target) || HasConflictingTarget(commandLine, target))
+            throw new InvalidOperationException("A process environment or command-line PostgreSQL connection string conflicts with TOEICMASTER_SEED_ENV_FILE. Remove the conflicting override before seeding.");
+
+        configuration.AddInMemoryCollection(values);
+        configuration.AddEnvironmentVariables();
+        configuration.AddCommandLine(args);
+        configuration.AddInMemoryCollection(new Dictionary<string, string?> { [PostgresKey] = target });
+    }
+
+    private static bool HasConflictingTarget(IConfiguration source, string target) =>
+        new[] { PostgresKey, "ConnectionStrings__Postgres", DatabaseConnectionStringAlias }
+            .Any(key => source[key] is { } value && !string.Equals(value, target, StringComparison.Ordinal));
+
+    private static Dictionary<string, string?> ReadFile(string path)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(path);
         var values = new Dictionary<string, string?>(StringComparer.OrdinalIgnoreCase);
@@ -82,7 +113,7 @@ public static class DotEnvConfiguration
                 : key.Replace("__", ":", StringComparison.Ordinal);
             values[configurationKey] = value;
         }
-        return configuration.AddInMemoryCollection(values);
+        return values;
     }
 
     private static string Unquote(string value)

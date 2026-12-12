@@ -32,20 +32,21 @@ var configurationArgs = args.Where(argument =>
     !argument.Equals("--seed-demo-profile", StringComparison.OrdinalIgnoreCase))
     .ToArray();
 var builder = WebApplication.CreateBuilder(configurationArgs);
-var dotEnvPath = Environment.GetEnvironmentVariable("TOEICMASTER_SEED_ENV_FILE") is { Length: > 0 } seedEnvFile
-    && (runLrReadingSeed || runLrListeningSeed || runLrTranslationsSeed || runAdminSeed || runWritingSeed || runDemoProfileSeed)
-    ? seedEnvFile
-    : DotEnvConfiguration.FindFile(Directory.GetCurrentDirectory(), builder.Environment.ContentRootPath);
-if (runDemoProfileSeed && !string.IsNullOrEmpty(Environment.GetEnvironmentVariable("TOEICMASTER_SEED_ENV_FILE")) &&
-    !File.Exists(dotEnvPath))
-    throw new InvalidOperationException("TOEICMASTER_SEED_ENV_FILE must point to an existing configuration file.");
-if (dotEnvPath is not null)
+var seedEnvFile = Environment.GetEnvironmentVariable("TOEICMASTER_SEED_ENV_FILE");
+if (runDemoProfileSeed && seedEnvFile is { Length: > 0 })
+    builder.Configuration.AddDemoProfileSeedConfiguration(seedEnvFile, configurationArgs);
+else
 {
-    builder.Configuration.AddToeicMasterDotEnvFile(dotEnvPath);
+    var dotEnvPath = seedEnvFile is { Length: > 0 } &&
+        (runLrReadingSeed || runLrListeningSeed || runLrTranslationsSeed || runAdminSeed || runWritingSeed)
+        ? seedEnvFile
+        : DotEnvConfiguration.FindFile(Directory.GetCurrentDirectory(), builder.Environment.ContentRootPath);
+    if (dotEnvPath is not null)
+        builder.Configuration.AddToeicMasterDotEnvFile(dotEnvPath);
+    builder.Configuration.AddEnvironmentVariables();
+    if (configurationArgs.Length > 0)
+        builder.Configuration.AddCommandLine(configurationArgs);
 }
-builder.Configuration.AddEnvironmentVariables();
-if (configurationArgs.Length > 0)
-    builder.Configuration.AddCommandLine(configurationArgs);
 builder.WebHost.ConfigureKestrel(options => options.AddServerHeader = false);
 
 builder.Services.AddControllers()

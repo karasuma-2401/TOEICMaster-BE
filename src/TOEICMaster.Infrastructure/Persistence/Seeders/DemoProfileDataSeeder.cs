@@ -19,6 +19,7 @@ public sealed class DemoProfileDataSeeder(ToeicDbContext db, IPasswordHasher pas
     private const string Provider = "demo-seed";
     private const string Model = "synthetic";
     private const string Rubric = "demo-v1";
+    private const int WritingAnswerMaxLength = 12_000;
     private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web)
     {
         UnmappedMemberHandling = JsonUnmappedMemberHandling.Disallow,
@@ -78,9 +79,13 @@ public sealed class DemoProfileDataSeeder(ToeicDbContext db, IPasswordHasher pas
             Require(HasParts(attempt.Questions, WritingParts, item => (item.Position, item.Part)),
                 "Writing attempts must contain all eight responses in test order.");
             foreach (var item in attempt.Questions)
-                Require(IsText(item.Answer) && item.CriterionScore >= 0 && item.CriterionScore <= item.Part + 2 &&
+            {
+                Require(IsText(item.Answer, WritingAnswerMaxLength),
+                    "Writing answers must be nonblank and at most 12,000 characters.");
+                Require(item.CriterionScore >= 0 && item.CriterionScore <= item.Part + 2 &&
                     IsText(item.Feedback, 1500) && IsText(item.SuggestedRevision, 1500),
-                    "Writing responses need valid answers, criterion scores, and feedback.");
+                    "Writing responses need valid criterion scores and feedback.");
+            }
         }
 
         ValidateFlashcards(dataset);
@@ -135,6 +140,7 @@ public sealed class DemoProfileDataSeeder(ToeicDbContext db, IPasswordHasher pas
         var anchor = (options.AnchorUtc ?? timeProvider.GetUtcNow()).ToUniversalTime();
         Require(anchor > DateTimeOffset.MinValue.AddDays(31), "The demo anchor must allow at least 30 days of history.");
 
+        var lrSource = await FindLrSourceAsync(dataset.LrAttempts, cancellationToken);
         await FlashcardDataSeeder.SeedBuiltInDecksAsync(db, cancellationToken);
         return await db.Database.CreateExecutionStrategy().ExecuteAsync(async token =>
         {
@@ -142,7 +148,7 @@ public sealed class DemoProfileDataSeeder(ToeicDbContext db, IPasswordHasher pas
             {
                 await using var transaction = await db.Database.BeginTransactionAsync(token);
                 await db.Database.ExecuteSqlInterpolatedAsync($"SELECT pg_advisory_xact_lock({LockKey})", token);
-                var result = await SeedCoreAsync(dataset, options.Password, email, displayName, target, anchor, token);
+                var result = await SeedCoreAsync(dataset, options.Password, email, displayName, target, anchor, lrSource, token);
                 await transaction.CommitAsync(token);
                 return result;
             }
@@ -155,7 +161,7 @@ public sealed class DemoProfileDataSeeder(ToeicDbContext db, IPasswordHasher pas
     }
 
     private async Task<DemoProfileSeedResult> SeedCoreAsync(DemoProfileSeedDataset dataset, string? password, string email,
-        string displayName, int target, DateTimeOffset anchor, CancellationToken token)
+        string displayName, int target, DateTimeOffset anchor, LrSource lrSource, CancellationToken token)
     {
         var normalizedEmail = email.ToUpperInvariant();
         var learner = await db.Users.AsNoTracking().SingleOrDefaultAsync(user => user.NormalizedEmail == normalizedEmail, token);
@@ -181,7 +187,7 @@ public sealed class DemoProfileDataSeeder(ToeicDbContext db, IPasswordHasher pas
             query => query.Select(attempt => attempt.Id), token);
 
         if (lrSeeds.Length > 0)
-            await AddLrAsync(learner.Id, lrSeeds, anchor, token);
+            AddLr(learner.Id, lrSeeds, anchor, lrSource);
         if (speakingSeeds.Length > 0)
             await AddSpeakingAsync(learner.Id, speakingSeeds, anchor, token);
         if (writingSeeds.Length > 0)
@@ -192,7 +198,7 @@ public sealed class DemoProfileDataSeeder(ToeicDbContext db, IPasswordHasher pas
             lrSeeds.Length, speakingSeeds.Length, writingSeeds.Length, decks, progress, matches);
     }
 
-    private async Task AddLrAsync(Guid learnerId, (Guid Id, DemoLrAttemptSeed Seed)[] seeds, DateTimeOffset anchor,
+    private async Task<LrSource> FindLrSourceAsync(IReadOnlyList<DemoLrAttemptSeed> chronologicalSeeds,
         CancellationToken token)
     {
         var revisions = await db.ExamRevisions.AsNoTracking().Where(item => item.Status == ExamRevisionStatus.Published &&
@@ -203,7 +209,7 @@ public sealed class DemoProfileDataSeeder(ToeicDbContext db, IPasswordHasher pas
         {
             var profile = await db.ScoreProfiles.AsNoTracking().Include(item => item.Conversions)
                 .SingleOrDefaultAsync(item => item.Id == revision.ScoreProfileId, token);
-            if (profile is not { IsComplete: true })
+            if (profile is not { IsComplete: true } || !HasProgressiveScores(profile, chronologicalSeeds))
                 continue;
 
             var questions = await (from block in db.ExamBlocks.AsNoTracking()
@@ -218,35 +224,46 @@ public sealed class DemoProfileDataSeeder(ToeicDbContext db, IPasswordHasher pas
                     (question.Number <= 100 ? question.Part is < 1 or > 4 : question.Part is < 5 or > 7)))
                 continue;
 
-            var correctKeys = questions.ToDictionary(question => question.Id, question => question.Key);
-            foreach (var (id, seed) in seeds)
-            {
-                var startedAt = anchor.AddDays(-seed.DaysAgo);
-                var attempt = new ExamAttempt(id, learnerId, revision.Id, profile.Id, startedAt);
-                var readingStartsAt = startedAt.AddMinutes(seed.DurationMinutes * 0.4);
-                foreach (var question in questions)
-                {
-                    if (question.Number == 101)
-                        attempt.StartReading(readingStartsAt);
-                    var reading = question.Number > 100;
-                    var sectionIndex = (question.Number - 1) % 100;
-                    var raw = reading ? seed.ReadingRawCorrect : seed.ListeningRawCorrect;
-                    var correct = ((sectionIndex * 37) + seed.DaysAgo) % 100 < raw;
-                    var wrongIndex = (sectionIndex + seed.DaysAgo) % (question.HasFourthOption ? 4 : 3);
-                    if (AnswerKeys[wrongIndex] == question.Key)
-                        wrongIndex = (wrongIndex + 1) % (question.HasFourthOption ? 4 : 3);
-                    var answeredAt = reading
-                        ? readingStartsAt.AddMinutes(seed.DurationMinutes * 0.6 * (sectionIndex + 1) / 101)
-                        : startedAt.AddMinutes(seed.DurationMinutes * 0.4 * (sectionIndex + 1) / 101);
-                    attempt.UpsertAnswer(question.Id, question.Number, question.Part,
-                        correct ? question.Key : AnswerKeys[wrongIndex], !correct && sectionIndex % 11 == 0, answeredAt);
-                }
-                attempt.GradeAndComplete(profile, correctKeys, startedAt.AddMinutes(seed.DurationMinutes));
-                db.ExamAttempts.Add(attempt);
-            }
-            return;
+            return new LrSource(revision.Id, profile, questions);
         }
-        throw new InvalidOperationException("Publish a full 200-question L&R exam with a complete score profile before seeding.");
+        throw new InvalidOperationException("Publish a full 200-question L&R exam with a complete score profile that converts the demo dataset to nondecreasing total scaled scores with a positive net gain.");
+    }
+
+    private static bool HasProgressiveScores(ScoreProfile profile, IReadOnlyList<DemoLrAttemptSeed> chronologicalSeeds)
+    {
+        var totals = chronologicalSeeds.Select(seed => profile.GetScore(ExamSkill.Listening, seed.ListeningRawCorrect) +
+            profile.GetScore(ExamSkill.Reading, seed.ReadingRawCorrect)).ToArray();
+        return totals[^1] > totals[0] && totals.SequenceEqual(totals.Order());
+    }
+
+    private void AddLr(Guid learnerId, (Guid Id, DemoLrAttemptSeed Seed)[] seeds, DateTimeOffset anchor, LrSource source)
+    {
+        var correctKeys = source.Questions.ToDictionary(question => question.Id, question => question.Key);
+        foreach (var (id, seed) in seeds)
+        {
+            var startedAt = anchor.AddDays(-seed.DaysAgo);
+            var attempt = new ExamAttempt(id, learnerId, source.RevisionId, source.Profile.Id, startedAt);
+            var readingStartsAt = startedAt.AddMinutes(seed.DurationMinutes * 0.4);
+            foreach (var question in source.Questions)
+            {
+                if (question.Number == 101)
+                    attempt.StartReading(readingStartsAt);
+                var reading = question.Number > 100;
+                var sectionIndex = (question.Number - 1) % 100;
+                var raw = reading ? seed.ReadingRawCorrect : seed.ListeningRawCorrect;
+                var correct = ((sectionIndex * 37) + seed.DaysAgo) % 100 < raw;
+                var wrongIndex = (sectionIndex + seed.DaysAgo) % (question.HasFourthOption ? 4 : 3);
+                if (AnswerKeys[wrongIndex] == question.Key)
+                    wrongIndex = (wrongIndex + 1) % (question.HasFourthOption ? 4 : 3);
+                var answeredAt = reading
+                    ? readingStartsAt.AddMinutes(seed.DurationMinutes * 0.6 * (sectionIndex + 1) / 101)
+                    : startedAt.AddMinutes(seed.DurationMinutes * 0.4 * (sectionIndex + 1) / 101);
+                attempt.UpsertAnswer(question.Id, question.Number, question.Part,
+                    correct ? question.Key : AnswerKeys[wrongIndex], !correct && sectionIndex % 11 == 0, answeredAt);
+            }
+            attempt.GradeAndComplete(source.Profile, correctKeys, startedAt.AddMinutes(seed.DurationMinutes));
+            db.ExamAttempts.Add(attempt);
+        }
     }
 
     private async Task AddSpeakingAsync(Guid learnerId, (Guid Id, DemoSpeakingAttemptSeed Seed)[] seeds, DateTimeOffset anchor,
@@ -459,5 +476,6 @@ public sealed class DemoProfileDataSeeder(ToeicDbContext db, IPasswordHasher pas
             throw new InvalidDataException(message);
     }
 
+    private sealed record LrSource(Guid RevisionId, ScoreProfile Profile, LrQuestion[] Questions);
     private sealed record LrQuestion(Guid Id, int Number, int Part, string? Key, bool HasFourthOption);
 }
