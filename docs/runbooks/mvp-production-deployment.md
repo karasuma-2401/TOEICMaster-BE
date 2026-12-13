@@ -21,6 +21,52 @@ dotnet ef database update --project src/TOEICMaster.Infrastructure --startup-pro
 ```
 
 The deployed service does not apply migrations on startup.
+Before switching to the application connection string, grant the application login access to the migrated objects.
+Use a dedicated application login without superuser, database-creation, role-creation, or bypass-RLS privileges, and do not make it an owner or a member of any role with DDL permissions.
+Run the following SQL as the migration role that actually created the objects, or as an administrator authorized to grant their privileges and alter that role's default privileges.
+Replace the quoted placeholders with the actual database, application role, migration role, and schema names; this repository uses `public` for `<schema>`.
+On this dedicated production database, revoke database and schema `CREATE` privileges from `PUBLIC` as well as the application role so the runtime login cannot create schemas or objects in the application schema.
+
+```sql
+GRANT CONNECT ON DATABASE "<database>" TO "<app_role>";
+REVOKE CREATE ON DATABASE "<database>" FROM PUBLIC, "<app_role>";
+REVOKE CREATE ON SCHEMA "<schema>" FROM PUBLIC, "<app_role>";
+GRANT USAGE, CREATE ON SCHEMA "<schema>" TO "<migration_role>";
+GRANT USAGE ON SCHEMA "<schema>" TO "<app_role>";
+GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA "<schema>" TO "<app_role>";
+REVOKE ALL PRIVILEGES ON TABLE "<schema>"."__EFMigrationsHistory" FROM "<app_role>";
+
+ALTER DEFAULT PRIVILEGES FOR ROLE "<migration_role>" IN SCHEMA "<schema>"
+    GRANT SELECT, INSERT, UPDATE, DELETE ON TABLES TO "<app_role>";
+
+GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA "<schema>" TO "<app_role>";
+ALTER DEFAULT PRIVILEGES FOR ROLE "<migration_role>" IN SCHEMA "<schema>"
+    GRANT USAGE, SELECT ON SEQUENCES TO "<app_role>";
+```
+
+The current application migrations use UUID keys and create no sequences; the sequence grants also cover future sequence-backed defaults without granting `setval` access.
+Default privileges apply only to future objects created by the specified migration role, so run migrations under that same role and repeat the default-privilege setup for any additional object-creating role.
+If existing objects have different owners, have those owners or an authorized administrator apply their grants.
+Keep schema ownership and DDL permissions with the migration role, and retain that role's schema-creation permission for subsequent migrations.
+After each migration, authenticate directly as the application login and confirm table access rather than relying on `/health/ready`, whose PostgreSQL probe only checks database connectivity.
+For example, run `psql "host=<direct-host> dbname=<database> user=<app_role> sslmode=verify-full" --password --set=ON_ERROR_STOP=1`, enter the application password at the prompt, and execute this transaction with `<schema>` replaced by `public`:
+
+```sql
+SELECT session_user, current_user;
+SELECT gen_random_uuid() AS smoke_id \gset
+BEGIN;
+SELECT "Id", "Name" FROM "<schema>".score_profiles LIMIT 1;
+INSERT INTO "<schema>".score_profiles ("Id", "Name", "CreatedAtUtc")
+    VALUES (:'smoke_id'::uuid, 'deployment-smoke-' || :'smoke_id', CURRENT_TIMESTAMP)
+    RETURNING "Id";
+UPDATE "<schema>".score_profiles SET "Name" = 'deployment-smoke-updated-' || :'smoke_id'
+    WHERE "Id" = :'smoke_id'::uuid RETURNING "Id";
+DELETE FROM "<schema>".score_profiles WHERE "Id" = :'smoke_id'::uuid RETURNING "Id";
+ROLLBACK;
+```
+
+Both user columns must identify the application login, and each insert, update, and delete must return exactly one row without a permission error.
+The transaction rolls back all changes; the initial select may return no rows on an unseeded database.
 Set its `ConnectionStrings__Postgres` to the separate application connection string, using a pooled endpoint if appropriate and keeping TLS verification enabled.
 
 ## 2. Provision Upstash Redis
