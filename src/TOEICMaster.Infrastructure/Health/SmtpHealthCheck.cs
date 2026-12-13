@@ -10,6 +10,9 @@ public sealed class SmtpHealthCheck(IOptions<SmtpOptions> options) : IHealthChec
     public async Task<HealthCheckResult> CheckHealthAsync(HealthCheckContext context, CancellationToken cancellationToken = default)
     {
         var settings = options.Value;
+        if (!settings.EnableHealthCheck)
+            return HealthCheckResult.Healthy("SMTP readiness probe is disabled.");
+
         if (settings.UseDevelopmentSink)
             return HealthCheckResult.Healthy("Development mail sink is enabled.");
 

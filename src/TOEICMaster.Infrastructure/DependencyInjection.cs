@@ -3,7 +3,6 @@ using System.Security.Claims;
 using System.Text;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Caching.StackExchangeRedis;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
@@ -28,6 +27,7 @@ using TOEICMaster.Application.Writing.Admin;
 using TOEICMaster.Application.Writing.Attempts;
 using TOEICMaster.Application.Writing.Evaluations;
 using TOEICMaster.Infrastructure.AiUsage;
+using TOEICMaster.Infrastructure.Cache;
 using TOEICMaster.Infrastructure.Email;
 using TOEICMaster.Infrastructure.Health;
 using TOEICMaster.Infrastructure.Persistence;
@@ -107,12 +107,20 @@ public static class DependencyInjection
         services.AddScoped<IWritingEvaluationSettings, GeminiWritingEvaluationSettings>();
         services.AddScoped<IWritingEvaluationProcessor, WritingEvaluationProcessor>();
         services.AddHostedService<WritingEvaluationWorker>();
-        services.AddStackExchangeRedisCache(options =>
+        var redisConnectionString = configuration.GetConnectionString("Redis");
+        if (string.IsNullOrWhiteSpace(redisConnectionString))
         {
-            options.InstanceName = "toeicmaster:";
-        });
-        services.AddOptions<RedisCacheOptions>().Configure<IOptions<ConnectionStringsOptions>>(
-            (options, connections) => options.Configuration = connections.Value.Redis);
+            services.AddDistributedMemoryCache();
+        }
+        else
+        {
+            var redisOptions = RedisConnectionStringParser.Parse(redisConnectionString);
+            services.AddStackExchangeRedisCache(options =>
+            {
+                options.InstanceName = "toeicmaster:";
+                options.ConfigurationOptions = redisOptions;
+            });
+        }
         services.AddOptions<MinioOptions>().Bind(configuration.GetSection(MinioOptions.SectionName))
             .ValidateDataAnnotations().ValidateOnStart();
         services.AddSingleton<IMinioClient>(provider =>
