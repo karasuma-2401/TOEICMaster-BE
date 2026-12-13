@@ -7,7 +7,10 @@ services:
     restart: unless-stopped
     environment:
       - ASPNETCORE_ENVIRONMENT=Development
-      - ASPNETCORE_HTTP_PORTS=8080
+      - PORT=8080
+      - AllowedHosts=${AllowedHosts:-localhost;127.0.0.1;[::1]}
+      - ForwardedHeaders__TrustAllProxies=${ForwardedHeaders__TrustAllProxies:-false}
+      - ForwardedHeaders__ForwardLimit=${ForwardedHeaders__ForwardLimit:-1}
       - MEDIATR_LICENSE_KEY=${MEDIATR_LICENSE_KEY:-}
       - AUTOMAPPER_LICENSE_KEY=${AUTOMAPPER_LICENSE_KEY:-}
       - Gemini__Enabled=${GEMINI_ENABLED:-false}
