@@ -5,7 +5,9 @@ using TOEICMaster.Infrastructure.Email;
 
 namespace TOEICMaster.Infrastructure.Health;
 
-public sealed class SmtpHealthCheck(IOptions<SmtpOptions> options) : IHealthCheck
+public sealed class SmtpHealthCheck(
+    IOptions<SmtpOptions> options,
+    IOptions<ResendOptions>? resendOptions = null) : IHealthCheck
 {
     public async Task<HealthCheckResult> CheckHealthAsync(HealthCheckContext context, CancellationToken cancellationToken = default)
     {
@@ -15,6 +17,9 @@ public sealed class SmtpHealthCheck(IOptions<SmtpOptions> options) : IHealthChec
 
         if (settings.UseDevelopmentSink)
             return HealthCheckResult.Healthy("Development mail sink is enabled.");
+
+        if (resendOptions?.Value.IsActive == true)
+            return HealthCheckResult.Healthy("SMTP readiness probe skipped because Resend mail transport is enabled.");
 
         using var client = new SmtpClient { Timeout = 5000 };
         await client.ConnectAsync(settings.Host, settings.Port, settings.Security, cancellationToken);

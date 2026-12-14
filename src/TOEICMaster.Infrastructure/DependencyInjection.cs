@@ -129,23 +129,51 @@ public static class DependencyInjection
             return new MinioClient().WithEndpoint(options.Endpoint)
                 .WithCredentials(options.AccessKey, options.SecretKey).WithSSL(options.UseSsl).Build();
         });
+        services.AddOptions<ResendOptions>().Bind(configuration.GetSection(ResendOptions.SectionName))
+            .ValidateDataAnnotations()
+            .Validate(options => !options.Enabled || !string.IsNullOrWhiteSpace(options.ApiKey),
+                "Resend API key is required when Resend is enabled.")
+            .Validate(options => !options.IsActive ||
+                                 (Uri.TryCreate(options.BaseUrl, UriKind.Absolute, out var uri) &&
+                                  uri.Scheme is "http" or "https"),
+                "Resend base URL must be a valid HTTP or HTTPS URI.")
+            .Validate(options => string.IsNullOrWhiteSpace(options.FromAddress) ||
+                                 new EmailAddressAttribute().IsValid(options.FromAddress),
+                "Resend from-address must be a valid email address.")
+            .ValidateOnStart();
         services.AddOptions<SmtpOptions>().Bind(configuration.GetSection(SmtpOptions.SectionName))
             .ValidateDataAnnotations()
-            .Validate(options => options.UseDevelopmentSink || !string.IsNullOrWhiteSpace(options.Host),
-                "SMTP host is required unless the development mail sink is enabled.")
-            .Validate(options => options.UseDevelopmentSink ||
-                                 (!string.IsNullOrWhiteSpace(options.FromAddress) &&
-                                  new EmailAddressAttribute().IsValid(options.FromAddress)),
-                "A valid SMTP from-address is required unless the development mail sink is enabled.")
+            .Validate<IOptions<ResendOptions>>(
+                (smtp, resend) => smtp.UseDevelopmentSink || resend.Value.IsActive || !string.IsNullOrWhiteSpace(smtp.Host),
+                "SMTP host is required unless the development mail sink or Resend is enabled.")
+            .Validate<IOptions<ResendOptions>>(
+                (smtp, resend) => HasValidMailFromAddress(smtp, resend.Value),
+                "A valid mail from-address is required unless the development mail sink is enabled.")
             .Validate(options => Enum.IsDefined(options.Security), "Invalid SMTP security mode.")
             .Validate(options => string.IsNullOrEmpty(options.Username) == string.IsNullOrEmpty(options.Password),
                 "Configure both SMTP username and password, or neither.")
             .ValidateOnStart();
+        services.AddHttpClient<ResendMailSender>((provider, client) =>
+        {
+            var resend = provider.GetRequiredService<IOptions<ResendOptions>>().Value;
+            if (Uri.TryCreate(resend.BaseUrl.TrimEnd('/') + "/", UriKind.Absolute, out var baseUri))
+                client.BaseAddress = baseUri;
+            client.Timeout = TimeSpan.FromSeconds(resend.TimeoutSeconds);
+            client.DefaultRequestHeaders.UserAgent.ParseAdd("TOEICMaster-Api/1.0");
+        });
         services.AddTransient<SmtpMailSender>();
         services.AddTransient<DevelopmentMailSink>();
-        services.AddTransient<IMailSender>(provider => provider.GetRequiredService<IOptions<SmtpOptions>>().Value.UseDevelopmentSink
-            ? provider.GetRequiredService<DevelopmentMailSink>()
-            : provider.GetRequiredService<SmtpMailSender>());
+        services.AddTransient<IMailSender>(provider =>
+        {
+            var smtp = provider.GetRequiredService<IOptions<SmtpOptions>>().Value;
+            if (smtp.UseDevelopmentSink)
+                return provider.GetRequiredService<DevelopmentMailSink>();
+
+            var resend = provider.GetRequiredService<IOptions<ResendOptions>>().Value;
+            return resend.IsActive
+                ? provider.GetRequiredService<ResendMailSender>()
+                : provider.GetRequiredService<SmtpMailSender>();
+        });
         services.AddScoped<IEmailOutboxProcessor, EmailOutboxProcessor>();
         services.AddHostedService<EmailOutboxWorker>();
         services.AddOptions<JwtOptions>().Bind(configuration.GetSection(JwtOptions.SectionName))
@@ -220,5 +248,17 @@ public static class DependencyInjection
             .AddCheck<MinioHealthCheck>("minio", tags: ["ready"], timeout: TimeSpan.FromSeconds(10))
             .AddCheck<SmtpHealthCheck>("smtp", tags: ["ready"], timeout: TimeSpan.FromSeconds(10));
         return services;
+    }
+
+    private static bool HasValidMailFromAddress(SmtpOptions smtp, ResendOptions resend)
+    {
+        if (smtp.UseDevelopmentSink)
+            return true;
+
+        var effectiveFromAddress = resend.IsActive && !string.IsNullOrWhiteSpace(resend.FromAddress)
+            ? resend.FromAddress
+            : smtp.FromAddress;
+        return !string.IsNullOrWhiteSpace(effectiveFromAddress) &&
+               new EmailAddressAttribute().IsValid(effectiveFromAddress);
     }
 }

@@ -1,3 +1,4 @@
+using System.Net;
 using System.Net.Sockets;
 using MailKit;
 using MailKit.Net.Smtp;
@@ -70,6 +71,11 @@ public sealed class EmailOutboxProcessor(
         SmtpCommandException smtp => (int)smtp.StatusCode is >= 400 and < 500,
         SmtpProtocolException => true,
         ServiceNotConnectedException => true,
+        HttpRequestException http => http.StatusCode is null
+            or HttpStatusCode.RequestTimeout
+            or HttpStatusCode.TooManyRequests
+            or >= HttpStatusCode.InternalServerError,
+        OperationCanceledException canceled => canceled.InnerException is TimeoutException,
         SocketException => true,
         TimeoutException => true,
         IOException => true,
