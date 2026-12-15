@@ -1,6 +1,7 @@
 # MVP Production Deployment
 
-Use this runbook to deploy the TOEICMaster backend on Render and the frontend on Vercel with Neon PostgreSQL, Upstash Redis, and Cloudflare R2.
+Use this runbook to deploy the TOEICMaster backend on Render and the frontend on Vercel with Neon PostgreSQL, Upstash Redis, Cloudflare R2, and Resend email delivery.
+For AI-assisted production checks, environment updates, and deploy workflows against the live infrastructure, also read [AI Agent Deployment Operations](ai-agent-deployment-operations.md).
 Run migrations and seeds manually from a trusted workstation against the intended Neon database before routing learner traffic to the deployment.
 Keep production secrets in the hosting dashboards or a local secret store, not in the repository, shell history, screenshots, or shared logs.
 
@@ -115,16 +116,26 @@ python3 scripts/configure-storage-cors.py --env-file "$R2_ENV_FILE" --bucket exa
 Repeat for the other buckets used by direct browser requests, replacing the bucket and backup filename.
 The readiness check lists buckets, so confirm the runtime credential can make that request as well as access the required objects.
 
-## 4. Configure SMTP and Render
+## 4. Configure Email (Resend HTTPS or SMTP) and Render
 
-For Gmail SMTP, enable 2-Step Verification on an account allowed to create App Passwords and generate a dedicated App Password.
-Set `Smtp__Host=smtp.gmail.com`, `Smtp__Port=587`, `Smtp__Security=StartTls`, `Smtp__Username` to the Gmail address, `Smtp__Password` to the App Password, and `Smtp__FromAddress` to that address or an authorized sender.
-Set `Smtp__EnableHealthCheck=false` so readiness does not connect or authenticate on each probe.
-**Render Free blocks outbound SMTP on ports 25, 465, and 587, including direct delivery through Gmail.**
-If verification and password-reset email must work, use a Render instance that allows Gmail SMTP on port 587 or configure a compatible SMTP relay on an allowed port before launch.
-Disabling the probe does not disable sending or make blocked SMTP traffic work; confirm actual delivery with a smoke test.
+Render Free web services block outbound SMTP on ports `25`, `465`, and `587`, so direct Gmail SMTP times out on Free instances.
+On Render Free, use the built-in Resend HTTPS (`443`) transport (`ResendMailSender`):
 
-Create a Render Docker Web Service from the backend repository and select the Free instance type for an MVP that does not depend on blocked SMTP egress.
+1. Add and verify your sending domain in Resend (DNS SPF and DKIM records).
+2. Create a Resend API key and choose a sender address on the verified domain (for example `noreply@yourdomain.com`).
+3. Set these Render environment variables:
+   - `Resend__Enabled=true`
+   - `Resend__ApiKey=<resend-api-key>`
+   - `Resend__FromAddress=<verified-domain-sender>`
+   - `Resend__FromName=TOEICMaster`
+4. Keep `Smtp__EnableHealthCheck=false` in Production.
+When `Resend__Enabled=true` (or `Resend__ApiKey` is non-empty) and `Smtp__UseDevelopmentSink` is `false`, `IMailSender` routes to `ResendMailSender`, `Smtp__Host` is not required, and `SmtpHealthCheck` skips TCP SMTP probing automatically.
+
+If you instead run on a paid Render instance that allows outbound ports `465` and `587`, you can use Gmail SMTP with 2-Step Verification and a dedicated App Password:
+set `Smtp__Host=smtp.gmail.com`, `Smtp__Port=587`, `Smtp__Security=StartTls`, `Smtp__Username` to the Gmail address, `Smtp__Password` to the App Password, `Smtp__FromAddress` to that address or an authorized sender, and leave `Resend__Enabled=false` and `Resend__ApiKey` unset.
+Confirm real delivery with a verification or password-reset smoke test regardless of transport.
+
+Create a Render Docker Web Service from the backend repository (`Free` works when using Resend HTTPS email delivery).
 Use the repository `Dockerfile` and do not override its entrypoint.
 Set `PORT=8080` or keep Render's assigned `PORT`; the image uses that variable as the listener port.
 Set Render's health check path to `/health/live` and use `/health/ready` only for manual dependency checks.
@@ -136,17 +147,20 @@ Set Render's health check path to `/health/live` and use `/health/ready` only fo
 | `Cors__AllowedOrigins__0` | Exact frontend origin, such as `https://app.example.com`, without a trailing slash |
 | `ForwardedHeaders__TrustAllProxies` | `true` only when Render controls the forwarded headers and direct access is blocked |
 | `ForwardedHeaders__ForwardLimit` | `2` for the expected trusted ingress chain |
-| `Google__ClientId` | The same Google OAuth web client ID as the frontend |
+| `Google__ClientId` | The same Google OAuth 2.0 Web Client ID as the frontend (`...apps.googleusercontent.com`) |
 | `Jwt__SigningKey` | An independently generated secret of at least 32 characters |
 | `EmailVerification__HashKey` | A different independently generated secret of at least 32 characters |
 
-Add the Neon, Redis, R2, and SMTP settings from the preceding sections.
+Add the Neon, Redis, R2, and Resend (or SMTP) settings from the preceding sections.
+TOEICMaster uses Google Identity Services in-browser ID tokens and validates `Audience` against `Google__ClientId`, so no Google Client Secret or server OAuth redirect URI is required.
 Do not enable trust-all forwarding on a directly reachable API or use wildcard host and origin settings.
 
 ## 5. Configure Vercel
 
 Import the frontend repository into Vercel and configure the Production environment separately from Preview.
-Authorize the exact production frontend origin in the Google OAuth web client.
+In Google Cloud Console (`Google Auth Platform -> Clients`), authorize the exact production frontend origin under **Authorized JavaScript origins** (and add Test users or publish the OAuth consent screen under **Audience**).
+Leave **Authorized redirect URIs** empty unless another flow needs them.
+Note that changing any Vercel environment variable only takes effect on a subsequent deployment, so redeploy after updating `GOOGLE_CLIENT_ID` or `API_BASE_URL`.
 
 | Variable | Value |
 | --- | --- |

@@ -16,7 +16,8 @@ Do not scan entire folders. Load only the targeted document required for your ac
 | **System Architecture & Layering** | `docs/foundations/architecture.md` |
 | **Figma UI & Design Tokens** | `docs/ui-ux/screens-inventory.md` + `docs/ui-ux/design-tokens.md` |
 | **Architecture Decision Records (ADR)** | `docs/decisions/` (e.g. `001-admin-lr-exam-revisions.md`) |
-| **UAT & Operations Runbooks** | `docs/runbooks/` (e.g. `writing-uat-runbook.md`) |
+| **UAT & Operations Runbooks** | `docs/runbooks/` (e.g. `writing-uat-runbook.md`, `mvp-production-deployment.md`) |
+| **Deployment & Live Operations (AI)** | `docs/runbooks/ai-agent-deployment-operations.md` + `docs/runbooks/mvp-production-deployment.md` |
 | **Project-Wide Specs (Master PRD)** | `docs/specs/prd-mvp.md` |
 
 *(To start a new feature, clone `docs/features/_template/` to `docs/features/<feature-name>/`).*
