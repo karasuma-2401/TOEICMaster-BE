@@ -1,6 +1,7 @@
 using Microsoft.Extensions.Caching.Distributed;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
+using Microsoft.Extensions.Options;
 using Minio;
 using TOEICMaster.Infrastructure.Persistence;
 
@@ -17,10 +18,13 @@ public sealed class PostgresHealthCheck(IServiceScopeFactory scopeFactory) : IHe
     }
 }
 
-public sealed class RedisHealthCheck(IDistributedCache cache) : IHealthCheck
+public sealed class RedisHealthCheck(IDistributedCache cache, IOptions<ConnectionStringsOptions> options) : IHealthCheck
 {
     public async Task<HealthCheckResult> CheckHealthAsync(HealthCheckContext context, CancellationToken cancellationToken = default)
     {
+        if (string.IsNullOrWhiteSpace(options.Value.Redis))
+            return HealthCheckResult.Healthy("Redis is not configured; using in-memory distributed cache.");
+
         await cache.GetAsync("health-probe", cancellationToken);
         return HealthCheckResult.Healthy();
     }

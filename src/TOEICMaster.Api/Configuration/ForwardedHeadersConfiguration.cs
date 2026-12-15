@@ -8,6 +8,7 @@ namespace TOEICMaster.Api.Configuration;
 public sealed class ForwardedHeadersSettings
 {
     public bool Enabled { get; set; } = true;
+    public bool TrustAllProxies { get; set; }
     public int? ForwardLimit { get; set; } = 1;
     public string[] KnownProxies { get; set; } = [];
     public string[] KnownNetworks { get; set; } = [];
@@ -18,15 +19,21 @@ public static class ForwardedHeadersConfigurationExtensions
     public static IServiceCollection AddForwardedHeadersConfiguration(this IServiceCollection services,
         IConfiguration configuration)
     {
-        var settings = configuration.GetSection("ForwardedHeaders").Get<ForwardedHeadersSettings>()
-            ?? new ForwardedHeadersSettings();
-
         services.Configure<ForwardedHeadersOptions>(options =>
         {
+            var settings = configuration.GetSection("ForwardedHeaders").Get<ForwardedHeadersSettings>()
+                ?? new ForwardedHeadersSettings();
             options.ForwardedHeaders = settings.Enabled
                 ? ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto
                 : ForwardedHeaders.None;
             options.ForwardLimit = settings.ForwardLimit is > 0 ? settings.ForwardLimit.Value : 1;
+
+            if (settings.TrustAllProxies)
+            {
+                options.KnownProxies.Clear();
+                options.KnownIPNetworks.Clear();
+                return;
+            }
 
             foreach (var proxy in settings.KnownProxies)
             {

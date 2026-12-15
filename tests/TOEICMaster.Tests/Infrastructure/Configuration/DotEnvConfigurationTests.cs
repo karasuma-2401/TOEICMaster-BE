@@ -17,6 +17,9 @@ public sealed class DotEnvConfigurationTests
                 JWT_SIGNING_KEY='local-signing-key'
                 REDIS_PASSWORD=local-redis-password
                 SMTP_PORT=587
+                RESEND_ENABLED=true
+                RESEND_API_KEY=re_test_key
+                RESEND_FROM_ADDRESS=noreply@toeicmaster.test
                 ADMIN_SEED_EMAIL=admin@toeicmaster.test
                 Custom__Value=custom
                 """);
@@ -28,6 +31,9 @@ public sealed class DotEnvConfigurationTests
             Assert.Equal("local-signing-key", configuration["Jwt:SigningKey"]);
             Assert.Contains("password=local-redis-password", configuration.GetConnectionString("Redis"));
             Assert.Equal("587", configuration["Smtp:Port"]);
+            Assert.Equal("true", configuration["Resend:Enabled"]);
+            Assert.Equal("re_test_key", configuration["Resend:ApiKey"]);
+            Assert.Equal("noreply@toeicmaster.test", configuration["Resend:FromAddress"]);
             Assert.Equal("admin@toeicmaster.test", configuration["AdminBootstrap:Email"]);
             Assert.Equal("custom", configuration["Custom:Value"]);
         }

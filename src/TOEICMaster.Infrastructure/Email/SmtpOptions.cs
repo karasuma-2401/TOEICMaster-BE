@@ -6,6 +6,7 @@ namespace TOEICMaster.Infrastructure.Email;
 public sealed class SmtpOptions
 {
     public const string SectionName = "Smtp";
+    public bool EnableHealthCheck { get; init; } = true;
     public bool UseDevelopmentSink { get; init; }
     public string? DevelopmentSinkDirectory { get; init; }
     public string Host { get; init; } = string.Empty;
