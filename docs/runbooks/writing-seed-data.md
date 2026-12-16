@@ -2,6 +2,13 @@
 
 The local bundle contains three original TOEIC-style tests (`WRT-C81-TEST-01` through `03`). Each has five picture-sentence tasks, two email replies and one opinion essay. The 24 questions also populate the independent, published Practice Bank (15/6/3). All tasks include rubric notes and model answers; essay models exceed the 300-word target. These are practice materials, not official ETS tests.
 
+## New database checklist
+
+1. Apply the application migrations and provision an active Admin using the normal environment setup. The Writing seed does neither.
+2. Use the target database and R2 settings in the same environment file. If the 15 photos already exist in R2, skip the upload. The .NET seed reads only `writing-dataset.json` from the bundle and verifies every R2 photo before writing to PostgreSQL.
+3. Run `--seed-writing` below. Expect 15 media registrations, 24 practice items and 3 tests on a fresh database. A repeat with identical data should create zero of each. Use the newly generated `resolved-tests.json` for this database. Never copy media UUIDs from another database.
+4. Skip `scripts/seed-writing-demo.ps1` for production. It adds duplicate practice content for manual testing only. It requires the main seed first and uses the first test's five verified photos. Pass `-BundleDirectory` if the bundle is outside `outputs/writing-seed`. Existing published tests retain their original snapshots.
+
 ## Bundle and storage
 
 Download the [Writing seed bundle](https://drive.google.com/file/d/1j7cIYLTvl5rEUsnJMT1bQBRw3ep09USq/view) from the team's [Writing tests Drive folder](https://drive.google.com/drive/folders/1qJME4mHdyvIeSXBF7zLK4Qa-aV4hxzcX) and extract it into `outputs/writing-seed/` (gitignored), or another local directory. The folder contains `writing-dataset.json`, `images/`, photo attribution and checksums, and six `.xlsx` workbooks. Never commit photos, workbooks, bundle archives, receipts, credentials, or `.env` files. Seed records contain `seed/toeic-writing/cnpmcs-81/*.jpg` object keys, never media bytes or expiring URLs.
@@ -35,7 +42,7 @@ $env:TOEICMASTER_SEED_ENV_FILE = 'C:\path\to\.env'
 # $env:WritingSeed__ActorUserId = '<active-admin-uuid>'
 
 $bundlePath = (Resolve-Path outputs/writing-seed).Path
-dotnet run --project src/TOEICMaster.Api -c Release --no-build -- `
+dotnet run --project src/TOEICMaster.Api -c Release --no-build --no-launch-profile -- `
   --seed-writing "--WritingSeed:BundleDirectory=$bundlePath"
 ```
 
