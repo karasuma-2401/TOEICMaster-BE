@@ -275,7 +275,7 @@ public sealed class UploadSpeakingRecordingCommandHandler(ISpeakingAttemptReposi
             ?? throw new SpeakingNotFoundException("Question not found in attempt.");
         if (request.Content.Length > SpeakingMediaRules.MaxRecordingBytesFor(question.ResponseSeconds))
             throw new SpeakingMediaTooLargeException("Recording exceeds the allowed size for this question.");
-        var contentType = DetectRecording(request.Content, request.ContentType);
+        var contentType = DetectRecording(request.Content);
         if (request.DurationSeconds > question.ResponseSeconds + 2)
             throw new ValidationException([new ValidationFailure("DurationSeconds",
                 $"Recording must not be longer than {question.ResponseSeconds} seconds.")]);
@@ -321,14 +321,12 @@ public sealed class UploadSpeakingRecordingCommandHandler(ISpeakingAttemptReposi
         return await SpeakingAttemptAccess.ToDtoAsync(repository, attempt, now, cancellationToken);
     }
 
-    private static string DetectRecording(byte[] content, string? declaredContentType)
-    {
-        var detected = SpeakingMediaRules.DetectAudio(content);
-        var declared = SpeakingMediaRules.BaseContentType(declaredContentType);
-        if (detected is null || declared is not ("" or "application/octet-stream") && declared != detected)
-            throw new InvalidSpeakingMediaException("Recording must be valid WebM, Ogg, or MP4 audio.");
-        return detected;
-    }
+    /// <summary>
+    /// The file signature decides the format. The declared Content-Type is ignored because browsers can mislabel a
+    /// valid recording: Firefox records Ogg but clears MediaRecorder.mimeType once the recording stops.
+    /// </summary>
+    private static string DetectRecording(byte[] content) => SpeakingMediaRules.DetectAudio(content)
+        ?? throw new InvalidSpeakingMediaException("Recording must be valid WebM, Ogg, or MP4 audio.");
 
     private async Task DeleteQuietlyAsync(string objectKey)
     {

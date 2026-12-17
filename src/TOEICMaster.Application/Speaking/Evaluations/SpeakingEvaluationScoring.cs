@@ -5,7 +5,7 @@ namespace TOEICMaster.Application.Speaking.Evaluations;
 
 /// <summary>
 /// Converts Azure Speech and language-model criteria (0-100) into TOEIC Speaking task scores: 0-3 for questions
-/// 1-10 and 0-5 for question 11, then into a 0-200 practice estimate. It is never an official ETS score.
+/// 1-10 and 0-5 for question 11, and into a 0-200 practice estimate. It is never an official ETS score.
 /// </summary>
 public static class SpeakingEvaluationScoring
 {
@@ -46,21 +46,40 @@ public static class SpeakingEvaluationScoring
     {
         var maximum = MaxRawScore(part);
         var raw = (int)Math.Round(Math.Clamp(qualityScore, 0, 100) / 100 * maximum, MidpointRounding.AwayFromZero);
-        return relevanceScore < RelevanceGate || spokenWords < MinimumSustainedWords(part) ? Math.Min(raw, 1) : raw;
+        return IsCapped(part, relevanceScore, spokenWords) ? Math.Min(raw, 1) : raw;
     }
 
     public static int CountWords(string text) => Words(text).Length;
 
-    /// <summary>Sum of task scores scaled to 0-200 in steps of 10, like the official score report.</summary>
+    /// <summary>
+    /// Average quality of all answers, weighted by each task's maximum score and scaled to 0-200. It uses the 0-100
+    /// criteria rather than the rounded task scores, so it is only rounded once, to the final step of 10.
+    /// </summary>
     public static int EstimatedScore(IEnumerable<SpeakingEvaluationItem> items)
     {
         var scored = items.ToArray();
         var maximum = scored.Sum(item => item.MaxRawScore);
         if (maximum == 0)
             return 0;
-        var raw = scored.Sum(item => item.RawScore ?? 0);
-        return (int)Math.Round(raw * 20d / maximum, MidpointRounding.AwayFromZero) * 10;
+        var quality = scored.Sum(item => EstimateQuality(item) * item.MaxRawScore) / maximum;
+        return (int)Math.Round(quality / 5, MidpointRounding.AwayFromZero) * 10;
     }
+
+    /// <summary>Quality of one answer, held to the same 1-point cap as <see cref="RawScore"/>; 0 when unscorable.</summary>
+    private static double EstimateQuality(SpeakingEvaluationItem item)
+    {
+        if (item.RecognitionStatus != SpeakingRecognitionStatus.Recognized)
+            return 0;
+        var quality = Math.Clamp(QualityScore(item.Part, item.PronunciationScore, item.CompletenessScore,
+            item.GrammarScore ?? 0, item.VocabularyScore ?? 0, item.RelevanceScore ?? 0), 0, 100);
+        return IsCapped(item.Part, item.RelevanceScore, CountWords(item.Transcript))
+            ? Math.Min(quality, 100d / item.MaxRawScore)
+            : quality;
+    }
+
+    /// <summary>Off-topic or too short answers cannot earn more than 1 point.</summary>
+    private static bool IsCapped(int part, int? relevanceScore, int? spokenWords) =>
+        relevanceScore < RelevanceGate || spokenWords < MinimumSustainedWords(part);
 
     /// <summary>Percentage of passage words read in order (longest common word subsequence).</summary>
     public static double ReadingCompleteness(string passage, string spokenText)

@@ -111,14 +111,14 @@ public sealed class SpeakingEvaluationApplicationTests
         Assert.Equal([new SpeakingWordIssueDto("table", 41)], items[5].WordIssues);
         Assert.Equal("Better answer.", items[5].SuggestedResponse);
         Assert.Null(items[1].SuggestedResponse);
-        // Raw 3+3+0+2+2·3+2·3+0 = 20 of 35 → 20 × 20 / 35 = 11.4 → 110.
-        Assert.Equal(110, evaluation.EstimatedScore);
+        // (3 × (86 + 86 + 0 + 7 × 80) + 5 × 0) / 35 = 62.7 of 100 → 125.5 of 200 → 130.
+        Assert.Equal(130, evaluation.EstimatedScore);
         Assert.Equal("Good speaking performance.", evaluation.Summary);
         Assert.Equal(["Clear pronunciation."], evaluation.Strengths);
 
         var history = await new GetSpeakingAttemptsQueryHandler(_store, _evaluations).Handle(
             new GetSpeakingAttemptsQuery(Learner), CancellationToken.None);
-        Assert.Equal(("COMPLETED", 110), (history.Items.Single().EvaluationStatus, history.Items.Single().EstimatedScore));
+        Assert.Equal(("COMPLETED", 130), (history.Items.Single().EvaluationStatus, history.Items.Single().EstimatedScore));
     }
 
     [Fact]
@@ -177,6 +177,25 @@ public sealed class SpeakingEvaluationApplicationTests
         await ProcessAsync();
         var completed = (await GetAsync(Learner, attemptId)).Evaluation!;
         Assert.Equal(("COMPLETED", 0, (string?)null), (completed.Status, completed.RetryCount, completed.FailureMessage));
+    }
+
+    [Fact]
+    public async Task Retrying_a_failed_job_uses_the_configured_model_and_keeps_the_transcripts()
+    {
+        var attemptId = await RecordAndSubmitAsync(Learner, "PART_5");
+        await ConsentAsync(Learner, attemptId);
+        _language.Failure = new SpeakingEvaluatorException("PROVIDER_REJECTED", "Model retired.", false);
+        await ProcessAsync();
+
+        _language.Failure = null;
+        _settings.LanguageModel = "gemini-next";
+        await ConsentAsync(Learner, attemptId);
+        await ProcessAsync();
+
+        var completed = (await GetAsync(Learner, attemptId)).Evaluation!;
+        Assert.Equal(("COMPLETED", "gemini-next"), (completed.Status, completed.LanguageModel));
+        Assert.Equal("gemini-next", _language.Calls[^1].Model);
+        Assert.Equal(1, _speech.Calls);
     }
 
     [Fact]

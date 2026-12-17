@@ -94,7 +94,7 @@ public sealed class StaticSpeakingEvaluationSettings : ISpeakingEvaluationSettin
     public string SpeechProvider => "azure-speech";
     public string SpeechLocale => "en-US";
     public string LanguageProvider => "gemini";
-    public string LanguageModel => "gemini-test";
+    public string LanguageModel { get; set; } = "gemini-test";
     public string RubricVersion => "toeic-speaking-v1";
 }
 
