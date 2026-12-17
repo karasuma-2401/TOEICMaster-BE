@@ -182,6 +182,23 @@ public sealed class SpeakingAttemptApplicationTests
         Assert.Single(_store.Objects.Keys, key => key.Kind == SpeakingMediaKind.Recording);
     }
 
+    [Theory]
+    [InlineData("audio/webm")]
+    [InlineData("audio/ogg; codecs=opus")]
+    [InlineData("application/octet-stream")]
+    public async Task A_valid_recording_is_stored_by_its_signature_even_when_the_browser_mislabels_it(string declared)
+    {
+        var test = await PublishAsync();
+        var attempt = await StartAsync(test.Id, "PART_5");
+        await NextAsync(attempt.Id);
+
+        await UploadAsync(attempt.Id, 1, [.. "OggS"u8, 0x00, 0x02, 0x00, 0x00], declared);
+
+        var asset = Assert.Single(Recordings());
+        Assert.Equal("audio/ogg", asset.ContentType);
+        Assert.EndsWith(".ogg", asset.ObjectKey, StringComparison.Ordinal);
+    }
+
     [Fact]
     public async Task Concurrent_next_is_rejected_while_reads_and_uploads_recover()
     {

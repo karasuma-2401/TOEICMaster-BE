@@ -73,7 +73,7 @@ This only requires an FE change; if server-side enforcement is desired, a mode c
 
 `PUT /attempts/{attemptId}/recordings/{position}`: `multipart/form-data`, containing `file` and `durationSeconds`.
 
-- Format: WebM, Ogg, or MP4, validated by file contents.
+- Format: WebM, Ogg, or MP4, detected from the file contents. The declared `Content-Type` is ignored.
 - Maximum size per question: `min(4 MiB, responseSeconds × 32 KiB + 256 KiB)`.
 - Accepted only during that question's response phase, or within 15 seconds after the question is locked.
 - Re-uploading for the same question within this window replaces the previous recording.

@@ -1,5 +1,6 @@
 using TOEICMaster.Application.Speaking.Evaluations;
 using TOEICMaster.Domain.Entities;
+using TOEICMaster.Tests.TestDoubles;
 
 namespace TOEICMaster.Tests.Application.Speaking;
 
@@ -46,23 +47,47 @@ public sealed class SpeakingEvaluationScoringTests
     public void Too_short_sustained_answers_earn_at_most_one_point(int part, int words, int expected) =>
         Assert.Equal(expected, SpeakingEvaluationScoring.RawScore(part, 100, 90, words));
 
-    [Fact]
-    public void The_estimate_scales_raw_points_to_two_hundred_in_steps_of_ten()
-    {
-        var evaluationId = Guid.NewGuid();
-        var items = Enumerable.Range(1, 11).Select(position =>
-        {
-            var part = position == 11 ? 5 : 3;
-            var item = SpeakingEvaluationItem.Recognized(evaluationId, position, part, "answer", 10, 80, 80, null,
-                80, 80, "[]", SpeakingEvaluationScoring.MaxRawScore(part));
-            item.ApplyLanguageScores(80, 80, 80, part == 5 ? 5 : 3, "ok", null);
-            return item;
-        }).ToArray();
+    [Theory]
+    [InlineData(40, 80)]
+    [InlineData(50, 100)]
+    [InlineData(70, 140)]
+    [InlineData(83, 170)]
+    [InlineData(90, 180)]
+    [InlineData(100, 200)]
+    public void A_single_answer_estimate_follows_its_criteria_instead_of_the_rounded_task_score(int criteria,
+        int expected) =>
+        Assert.Equal(expected, SpeakingEvaluationScoring.EstimatedScore([Scored(1, 2, criteria)]));
 
+    [Fact]
+    public void The_estimate_weights_answers_by_their_maximum_and_counts_missing_ones_as_zero()
+    {
+        var items = Enumerable.Range(1, 11).Select(position => Scored(position, position == 11 ? 5 : 3, 100)).ToArray();
         Assert.Equal(200, SpeakingEvaluationScoring.EstimatedScore(items));
-        items[0].ApplyLanguageScores(80, 80, 80, 0, "ok", null);
-        Assert.Equal(180, SpeakingEvaluationScoring.EstimatedScore(items));
+
+        items[10] = SpeakingEvaluationItem.Unscorable(Guid.NewGuid(), 11, 5, SpeakingRecognitionStatus.NoRecording, 5);
+        // 30 of 35 weighted points → 171.4 of 200.
+        Assert.Equal(170, SpeakingEvaluationScoring.EstimatedScore(items));
         Assert.Equal(0, SpeakingEvaluationScoring.EstimatedScore([]));
+    }
+
+    [Fact]
+    public void The_estimate_keeps_the_one_point_cap_and_the_share_of_the_passage_read()
+    {
+        Assert.Equal(70, SpeakingEvaluationScoring.EstimatedScore([Scored(1, 2, 100, transcript: "A man.")]));
+        Assert.Equal(40, SpeakingEvaluationScoring.EstimatedScore([Scored(1, 5, 100, relevance: 39)]));
+        Assert.Equal(60, SpeakingEvaluationScoring.EstimatedScore([Scored(1, 1, 100, completeness: 30)]));
+    }
+
+    private static SpeakingEvaluationItem Scored(int position, int part, int criteria, int? relevance = null,
+        double? completeness = null, string transcript = FakeSpeechAssessor.SustainedAnswer)
+    {
+        var readAloud = part == 1;
+        var item = SpeakingEvaluationItem.Recognized(Guid.NewGuid(), position, part, transcript, 10, criteria, criteria,
+            completeness, criteria, criteria, "[]", SpeakingEvaluationScoring.MaxRawScore(part));
+        // The estimate must come from the criteria, so the task score is deliberately unrelated.
+        item.ApplyLanguageScores(readAloud ? null : criteria, readAloud ? null : criteria,
+            readAloud ? null : relevance ?? criteria, 0, "ok", null);
+        return item;
     }
 
     [Theory]

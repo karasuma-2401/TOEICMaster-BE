@@ -56,7 +56,7 @@ public sealed class GrantSpeakingEvaluationConsentCommandHandler(ISpeakingAttemp
                 throw new SpeakingConflictException("Speaking AI evaluation service is not configured. Your attempt has been saved.");
             if (evaluation.Status == SpeakingEvaluationStatus.Failed && RecordingsExpired(attempt, evaluation, now))
                 throw new SpeakingConflictException("Recordings for this attempt have expired from storage and cannot be re-evaluated.");
-            if (evaluation.Requeue(now))
+            if (evaluation.Requeue(settings.LanguageProvider, settings.LanguageModel, settings.RubricVersion, now))
                 await evaluations.SaveChangesAsync(cancellationToken);
             return await SpeakingAttemptAccess.ToDtoAsync(attempts, attempt, now, cancellationToken, evaluation);
         }

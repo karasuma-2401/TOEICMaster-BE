@@ -88,11 +88,20 @@ public sealed class SpeakingEvaluation
             languageModel, rubricVersion, now);
     }
 
-    /// <summary>Queues a failed job again; speech results already stored are reused.</summary>
-    public bool Requeue(DateTimeOffset now)
+    /// <summary>
+    /// Queues a failed job again; speech results already stored are reused. The language model and rubric are
+    /// refreshed, so a job that failed because its model was retired can succeed.
+    /// </summary>
+    public bool Requeue(string languageProvider, string languageModel, string rubricVersion, DateTimeOffset now)
     {
+        ArgumentException.ThrowIfNullOrWhiteSpace(languageProvider);
+        ArgumentException.ThrowIfNullOrWhiteSpace(languageModel);
+        ArgumentException.ThrowIfNullOrWhiteSpace(rubricVersion);
         if (Status != SpeakingEvaluationStatus.Failed)
             return false;
+        LanguageProvider = languageProvider;
+        LanguageModel = languageModel;
+        RubricVersion = rubricVersion;
         Status = SpeakingEvaluationStatus.Queued;
         QueuedAtUtc = now;
         NextAttemptAtUtc = now;

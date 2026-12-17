@@ -36,7 +36,7 @@ Transcoding is required because browsers record in WebM or MP4.
 | `429` | Rate limit exceeded: 10 requests/minute per account; guests share 30 requests/hour per connection address |
 
 Calling again, including two concurrent requests, returns the existing job if one already exists.
-If the job is `FAILED`, it is re-queued.
+If the job is `FAILED`, it is re-queued with the currently configured language model and rubric; stored speech results are reused.
 
 ## Scoring Formula
 
@@ -52,9 +52,11 @@ P is Azure's `PronScore`, which already includes accuracy, fluency, and prosody.
 
 ```text
 question score = round(quality / 100 × max score)
-estimated score = round(total question score × 20 / total max score) × 10
+capped quality  = quality, or at most 100 / max score when a 1-point cap below applies
+estimated score = round(total (capped quality × max score) / total max score / 5) × 10
 ```
 
+- The estimated score uses the 0–100 quality, not the rounded question scores, so it is rounded only once. A single-question practice can therefore score any step of 10 instead of only 0, 70, 130, or 200.
 - `completeness`: percentage of words in the passage read in the correct order.
 - `relevance < 40`: that question is capped at 1 point.
 - Transcript under 15 words in Part 2 or under 30 words in Part 5: that question is capped at 1 point. Parts 3 and 4 are exempt because short answers can still be complete.
@@ -77,7 +79,7 @@ This is a practice conversion proposed by the team, is not calibrated, and is no
 
 Each entry in `items` (present only when `COMPLETED`): `position`, `part`, `recognitionStatus`, `transcript`, `accuracyScore`, `fluencyScore`, `completenessScore`, `prosodyScore`, `pronunciationScore`, `grammarScore`, `vocabularyScore`, `relevanceScore`, `rawScore`, `maxRawScore`, `feedback`, `suggestedResponse`, `wordIssues`.
 
-`recognitionStatus`: `RECOGNIZED`, `NO_SPEECH`, `NO_RECORDING`. Current rubric: `toeic-speaking-v2`.
+`recognitionStatus`: `RECOGNIZED`, `NO_SPEECH`, `NO_RECORDING`. Current rubric: `toeic-speaking-v3`. Evaluations completed under v2 keep their stored score.
 
 ## Configuration
 
